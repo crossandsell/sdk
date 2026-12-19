@@ -30,7 +30,8 @@ final class Order
     {
         $timestamp = (int) ($order['timestamp'] ?? 0);
         $products = $order['products'] ?? [];
-        if (strtoupper($currency) !== 'TRY' || empty($order['order_id'])
+        $currency = strtoupper(trim($currency));
+        if (!preg_match('/\A[A-Z]{3}\z/', $currency) || empty($order['order_id'])
             || ($order['is_parent_order'] ?? 'N') === 'Y' || !$products || count($products) > 500
             || $timestamp < $now - 8 * 86400 || $timestamp > $now
         ) {
@@ -89,7 +90,7 @@ final class Order
         return [
             'id' => (string) $order['order_id'],
             'createdAt' => gmdate('Y-m-d\TH:i:s\Z', $timestamp),
-            'currency' => 'TRY',
+            'currency' => $currency,
             'clickId' => self::click($click),
             'lines' => $lines,
         ];

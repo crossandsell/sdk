@@ -1,6 +1,6 @@
 # Cross&Sell SDK: ortak kurallar (Codex ve Claude için)
 
-Bu repo **açık kaynak** olacak ve Buğra'nın GitHub'ında (`bugraceeylan/crossandsell-sdk`) yayınlanacak. Cross&Sell Mağaza API'sine (`https://api.crossandsell.com/v1`) bağlanan iki npm paketi var:
+Bu repo **açık kaynak** olacak ve Buğra'nın GitHub'ında (`bugraceeylan/sellcross-sdk`) yayınlanacak. Cross&Sell Mağaza API'sine (`https://api.crossandsell.com/v1`) bağlanan iki npm paketi var:
 
 | Klasör | npm adı | Ne işe yarar |
 |---|---|---|

@@ -55,7 +55,8 @@ final class HelpersTest extends TestCase
                 ['productId' => '6', 'quantity' => 1, 'unitPrice' => 99.0],
             ],
         ], Order::payload($order, 'TRY', 'demo_123', 1700000000));
-        self::assertNull(Order::payload($order, 'USD', null, 1700000000));
+        self::assertSame('USD', Order::payload($order, 'usd', null, 1700000000)['currency']);
+        self::assertNull(Order::payload($order, 'EURO', null, 1700000000));
         self::assertNull(Order::payload($order, 'TRY', null, 1700000001 + 8 * 86400));
         self::assertNull(Order::payload($order, 'TRY', null, 1699999999));
         self::assertNull(Order::payload(['is_parent_order' => 'Y'] + $order, 'TRY', null, 1700000000));

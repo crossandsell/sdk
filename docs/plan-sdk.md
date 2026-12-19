@@ -3,7 +3,7 @@
 Önce `AGENTS.md`'yi oku; sözleşme ve kurallar orada.
 
 ## Yapılacak
-1. `packages/sdk/package.json`: ad `crossandsell`, sürüm `0.1.0`, `license: MIT`, `repository: github:bugraceeylan/crossandsell-sdk` (directory `packages/sdk`), `engines.node >=18.18`, `bin: { "crossandsell": "./dist/cli.js" }`, `exports` (import/require/types), `files: ["dist","README.md"]`, scriptler `build` (tsup), `test` (vitest run), `typecheck` (tsc --noEmit), `gen`.
+1. `packages/sdk/package.json`: ad `crossandsell`, sürüm `0.1.0`, `license: MIT`, `repository: github:bugraceeylan/sellcross-sdk` (directory `packages/sdk`), `engines.node >=18.18`, `bin: { "crossandsell": "./dist/cli.js" }`, `exports` (import/require/types), `files: ["dist","README.md"]`, scriptler `build` (tsup), `test` (vitest run), `typecheck` (tsc --noEmit), `gen`.
 2. `gen`: `openapi-typescript ../../openapi/store-v1.json -o src/schema.ts` (devDependency). Oluşan `src/schema.ts` commit'lenir. Herkese açık tipler (`Store`, `Product`, `ProductInput`, `SelectionInput`, `Selection`, `Offer`, `OrderInput`) bu dosyadan türetilir.
 3. `src/client.ts`: `CrossSell` sınıfı ve kaynaklar (`store`, `products`, `selection`, `offers`, `orders`, `events`, `domain`), sözleşmedeki imzalarla. `Authorization: Bearer <apiKey>`, `User-Agent: crossandsell-node/<sürüm>`. Sorgu parametreleri OpenAPI adlarıyla.
    - Zaman aşımı `AbortController` ile.

@@ -127,14 +127,17 @@ exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/report
 // Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
 // ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
 // \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
-// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Para birimi TRY ya da TCMB'nin kur yayımladığı bir kod (EUR, USD…); komisyon sipariş gününün kuruyla TL'ye çevrilir.
 //
 // cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
 // Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
-// Sending the same order again creates nothing new. Only TRY in Beta.
+// Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
 import { crossSell } from './client.mjs';
+
+// TODO: Mağazanızın ana para birimi. / Your store's primary currency.
+export const STORE_CURRENCY = 'TRY';
 
 /** @param {string | null | undefined} cookieHeader */
 export function clickIdFromCookie(cookieHeader) {
@@ -145,8 +148,9 @@ export function clickIdFromCookie(cookieHeader) {
 /**
  * TODO: Kendi sipariş modelinize göre eşleyin. / Map from your own order model.
  * createdAt: gelecekte olamaz, 8 günden eski olamaz / not in the future, not older than 8 days.
+ * currency: ISO 4217 (TRY, EUR, USD…), yoksa STORE_CURRENCY / defaults to STORE_CURRENCY.
  * unitPrice: ödenen birim fiyat; indirim sonrası, vergi dahil, kargo hariç / paid unit price; after discount, tax included, shipping excluded.
- * @param {{ id: string | number, number?: string | null, createdAt: Date, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
+ * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
   /** @type {import('crossandsell').OrderInput} */
@@ -154,7 +158,7 @@ export async function reportOrder(order) {
     id: String(order.id),
     number: order.number ?? null,
     createdAt: order.createdAt.toISOString(),
-    currency: 'TRY',
+    currency: order.currency ?? STORE_CURRENCY,
     clickId: order.clickId ?? null,
     lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
   };
@@ -202,6 +206,8 @@ import { crossSell } from './client.mjs';
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = 'https://ornek.com';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
@@ -216,7 +222,7 @@ export function toProductInput(product) {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,
@@ -371,13 +377,13 @@ exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/report
 // Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
 // ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
 // \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
-// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Para birimi TRY ya da TCMB'nin kur yayımladığı bir kod (EUR, USD…); komisyon sipariş gününün kuruyla TL'ye çevrilir.
 //
 // cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
 // Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
-// Sending the same order again creates nothing new. Only TRY in Beta.
+// Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
 import type { OrderInput } from 'crossandsell';
 import { crossSell } from './client.js';
 
@@ -387,6 +393,8 @@ export interface PaidOrder {
   number?: string | null;
   /** Sipariş zamanı: gelecekte olamaz, 8 günden eski olamaz. / Not in the future, not older than 8 days. */
   createdAt: Date;
+  /** ISO 4217, ör. TRY, EUR, USD. Yoksa STORE_CURRENCY. / ISO 4217, e.g. TRY, EUR, USD. Defaults to STORE_CURRENCY. */
+  currency?: string | null;
   clickId?: string | null;
   lines: Array<{
     productId: string | number;
@@ -395,6 +403,9 @@ export interface PaidOrder {
     unitPrice: number;
   }>;
 }
+
+// TODO: Mağazanızın ana para birimi. / Your store's primary currency.
+export const STORE_CURRENCY = 'TRY';
 
 export function clickIdFromCookie(cookieHeader: string | null | undefined): string | null {
   const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
@@ -406,7 +417,7 @@ export async function reportOrder(order: PaidOrder) {
     id: String(order.id),
     number: order.number ?? null,
     createdAt: order.createdAt.toISOString(),
-    currency: 'TRY',
+    currency: order.currency ?? STORE_CURRENCY,
     clickId: order.clickId ?? null,
     lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
   };
@@ -470,6 +481,8 @@ export interface StoreProduct {
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = 'https://ornek.com';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 export function toProductInput(product: StoreProduct): ProductInput {
   return {
@@ -479,7 +492,7 @@ export function toProductInput(product: StoreProduct): ProductInput {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,
@@ -697,14 +710,17 @@ exports[`oluşan dosyalar (anlık görüntü) > next-js > crossandsell/report-or
 // Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
 // ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
 // \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
-// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Para birimi TRY ya da TCMB'nin kur yayımladığı bir kod (EUR, USD…); komisyon sipariş gününün kuruyla TL'ye çevrilir.
 //
 // cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
 // Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
-// Sending the same order again creates nothing new. Only TRY in Beta.
+// Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
 import { crossSell } from './client';
+
+// TODO: Mağazanızın ana para birimi. / Your store's primary currency.
+export const STORE_CURRENCY = 'TRY';
 
 /** @param {string | null | undefined} cookieHeader */
 export function clickIdFromCookie(cookieHeader) {
@@ -715,8 +731,9 @@ export function clickIdFromCookie(cookieHeader) {
 /**
  * TODO: Kendi sipariş modelinize göre eşleyin. / Map from your own order model.
  * createdAt: gelecekte olamaz, 8 günden eski olamaz / not in the future, not older than 8 days.
+ * currency: ISO 4217 (TRY, EUR, USD…), yoksa STORE_CURRENCY / defaults to STORE_CURRENCY.
  * unitPrice: ödenen birim fiyat; indirim sonrası, vergi dahil, kargo hariç / paid unit price; after discount, tax included, shipping excluded.
- * @param {{ id: string | number, number?: string | null, createdAt: Date, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
+ * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
   /** @type {import('crossandsell').OrderInput} */
@@ -724,7 +741,7 @@ export async function reportOrder(order) {
     id: String(order.id),
     number: order.number ?? null,
     createdAt: order.createdAt.toISOString(),
-    currency: 'TRY',
+    currency: order.currency ?? STORE_CURRENCY,
     clickId: order.clickId ?? null,
     lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
   };
@@ -740,6 +757,8 @@ import { crossSell } from './client';
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = 'https://ornek.com';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
@@ -754,7 +773,7 @@ export function toProductInput(product) {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,
@@ -975,13 +994,13 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/report-or
 // Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
 // ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
 // \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
-// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Para birimi TRY ya da TCMB'nin kur yayımladığı bir kod (EUR, USD…); komisyon sipariş gününün kuruyla TL'ye çevrilir.
 //
 // cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
 // Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
-// Sending the same order again creates nothing new. Only TRY in Beta.
+// Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
 import type { OrderInput } from 'crossandsell';
 import { crossSell } from './client';
 
@@ -991,6 +1010,8 @@ export interface PaidOrder {
   number?: string | null;
   /** Sipariş zamanı: gelecekte olamaz, 8 günden eski olamaz. / Not in the future, not older than 8 days. */
   createdAt: Date;
+  /** ISO 4217, ör. TRY, EUR, USD. Yoksa STORE_CURRENCY. / ISO 4217, e.g. TRY, EUR, USD. Defaults to STORE_CURRENCY. */
+  currency?: string | null;
   clickId?: string | null;
   lines: Array<{
     productId: string | number;
@@ -999,6 +1020,9 @@ export interface PaidOrder {
     unitPrice: number;
   }>;
 }
+
+// TODO: Mağazanızın ana para birimi. / Your store's primary currency.
+export const STORE_CURRENCY = 'TRY';
 
 export function clickIdFromCookie(cookieHeader: string | null | undefined): string | null {
   const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
@@ -1010,7 +1034,7 @@ export async function reportOrder(order: PaidOrder) {
     id: String(order.id),
     number: order.number ?? null,
     createdAt: order.createdAt.toISOString(),
-    currency: 'TRY',
+    currency: order.currency ?? STORE_CURRENCY,
     clickId: order.clickId ?? null,
     lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
   };
@@ -1041,6 +1065,8 @@ export interface StoreProduct {
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = 'https://ornek.com';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 export function toProductInput(product: StoreProduct): ProductInput {
   return {
@@ -1050,7 +1076,7 @@ export function toProductInput(product: StoreProduct): ProductInput {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,
@@ -1270,13 +1296,13 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/r
 // Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
 // ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
 // \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
-// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Para birimi TRY ya da TCMB'nin kur yayımladığı bir kod (EUR, USD…); komisyon sipariş gününün kuruyla TL'ye çevrilir.
 //
 // cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
 // Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
-// Sending the same order again creates nothing new. Only TRY in Beta.
+// Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
 import type { OrderInput } from 'crossandsell';
 import { crossSell } from './client';
 
@@ -1286,6 +1312,8 @@ export interface PaidOrder {
   number?: string | null;
   /** Sipariş zamanı: gelecekte olamaz, 8 günden eski olamaz. / Not in the future, not older than 8 days. */
   createdAt: Date;
+  /** ISO 4217, ör. TRY, EUR, USD. Yoksa STORE_CURRENCY. / ISO 4217, e.g. TRY, EUR, USD. Defaults to STORE_CURRENCY. */
+  currency?: string | null;
   clickId?: string | null;
   lines: Array<{
     productId: string | number;
@@ -1294,6 +1322,9 @@ export interface PaidOrder {
     unitPrice: number;
   }>;
 }
+
+// TODO: Mağazanızın ana para birimi. / Your store's primary currency.
+export const STORE_CURRENCY = 'TRY';
 
 export function clickIdFromCookie(cookieHeader: string | null | undefined): string | null {
   const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
@@ -1305,7 +1336,7 @@ export async function reportOrder(order: PaidOrder) {
     id: String(order.id),
     number: order.number ?? null,
     createdAt: order.createdAt.toISOString(),
-    currency: 'TRY',
+    currency: order.currency ?? STORE_CURRENCY,
     clickId: order.clickId ?? null,
     lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
   };
@@ -1336,6 +1367,8 @@ export interface StoreProduct {
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = 'https://ornek.com';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 export function toProductInput(product: StoreProduct): ProductInput {
   return {
@@ -1345,7 +1378,7 @@ export function toProductInput(product: StoreProduct): ProductInput {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,
@@ -1401,14 +1434,17 @@ exports[`oluşan dosyalar (anlık görüntü) > node-js > crossandsell/report-or
 // Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
 // ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
 // \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
-// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Para birimi TRY ya da TCMB'nin kur yayımladığı bir kod (EUR, USD…); komisyon sipariş gününün kuruyla TL'ye çevrilir.
 //
 // cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
 // Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
-// Sending the same order again creates nothing new. Only TRY in Beta.
+// Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
 import { crossSell } from './client.mjs';
+
+// TODO: Mağazanızın ana para birimi. / Your store's primary currency.
+export const STORE_CURRENCY = 'TRY';
 
 /** @param {string | null | undefined} cookieHeader */
 export function clickIdFromCookie(cookieHeader) {
@@ -1419,8 +1455,9 @@ export function clickIdFromCookie(cookieHeader) {
 /**
  * TODO: Kendi sipariş modelinize göre eşleyin. / Map from your own order model.
  * createdAt: gelecekte olamaz, 8 günden eski olamaz / not in the future, not older than 8 days.
+ * currency: ISO 4217 (TRY, EUR, USD…), yoksa STORE_CURRENCY / defaults to STORE_CURRENCY.
  * unitPrice: ödenen birim fiyat; indirim sonrası, vergi dahil, kargo hariç / paid unit price; after discount, tax included, shipping excluded.
- * @param {{ id: string | number, number?: string | null, createdAt: Date, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
+ * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
   /** @type {import('crossandsell').OrderInput} */
@@ -1428,7 +1465,7 @@ export async function reportOrder(order) {
     id: String(order.id),
     number: order.number ?? null,
     createdAt: order.createdAt.toISOString(),
-    currency: 'TRY',
+    currency: order.currency ?? STORE_CURRENCY,
     clickId: order.clickId ?? null,
     lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
   };
@@ -1444,6 +1481,8 @@ import { crossSell } from './client.mjs';
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = 'https://ornek.com';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
@@ -1458,7 +1497,7 @@ export function toProductInput(product) {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,

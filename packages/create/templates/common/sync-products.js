@@ -4,6 +4,8 @@ import { crossSell } from './client{{IMPORT_EXT}}';
 
 // TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
 const SITE_URL = '{{SITE_URL}}';
+// TODO: Fiyatların para birimi (ISO 4217). / Currency of your prices (ISO 4217).
+const STORE_CURRENCY = 'TRY';
 
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
@@ -18,7 +20,7 @@ export function toProductInput(product) {
     imageUrl: product.image ?? null, // https
     price: product.price ?? null,
     salePrice: product.discountedPrice ?? null,
-    currency: 'TRY',
+    currency: STORE_CURRENCY, // TODO: ürün fiyatının para birimi / currency of the product price
     stock: product.stock ?? null,
     categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
     brand: product.brand ?? null,
