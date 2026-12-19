@@ -1,0 +1,12 @@
+{
+  "name": "crossandsell-sdk-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": ">=18.18" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "openapi:sync": "cp ../css_part2/public/openapi/store-v1.json openapi/store-v1.json && pnpm --filter crossandsell gen"
+  }
+}
