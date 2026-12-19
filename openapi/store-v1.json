@@ -188,7 +188,7 @@
     "/orders": {
       "post": {
         "summary": "Report a paid order",
-        "description": "Only the click in `clickId` (the `cs_click` value) can be credited; an order without `clickId` is accepted and not credited. When nothing is credited the response says why in `reason`; clickId problems also show as warnings in the panel's API errors list. Sending the same order again creates nothing new; a different amount for a credited product returns `409 order_conflict`. Only TRY is accepted in Beta; another `currency` returns `422 unsupported_currency`. Rate limit: about 300 requests per minute per store.",
+        "description": "Only the click in `clickId` (the `cs_click` value) can be credited; an order without `clickId` is accepted and not credited. When nothing is credited the response says why in `reason`; clickId problems also show as warnings in the panel's API errors list. Sending the same order again creates nothing new; a different amount for a credited product returns `409 order_conflict`. Send the original amount in TRY or a currency with a daily TCMB buying rate. Commission is charged in TRY at the rate for the order date in Istanbul. If no rates were published that day, the most recent rates from the previous 7 days apply. Unsupported codes return `422 unsupported_currency`. Rate limit: about 300 requests per minute per store.",
         "operationId": "createOrder",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderInput" } } } },
         "responses": {
@@ -220,7 +220,11 @@
           "401": { "$ref": "#/components/responses/Error" },
           "409": { "$ref": "#/components/responses/Error" },
           "422": { "$ref": "#/components/responses/Error" },
-          "429": { "$ref": "#/components/responses/RateLimited" }
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": {
+            "description": "`fx_unavailable` — TCMB exchange rates could not be obtained. Retry the same order later.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
         }
       }
     },
@@ -347,6 +351,7 @@
                   "not_found",
                   "invalid_date",
                   "unsupported_currency",
+                  "fx_unavailable",
                   "amount_too_large",
                   "order_conflict",
                   "invalid_token",
@@ -452,7 +457,7 @@
           "id": { "type": "string", "minLength": 1, "maxLength": 128 },
           "number": { "type": ["string", "null"], "maxLength": 64 },
           "createdAt": { "type": "string", "format": "date-time", "description": "Not in the future, not older than 8 days" },
-          "currency": { "type": ["string", "null"], "pattern": "^[Tt][Rr][Yy]$", "default": "TRY", "description": "Only TRY in Beta (case-insensitive); any other currency returns `422 unsupported_currency`" },
+          "currency": { "type": ["string", "null"], "pattern": "^[A-Za-z]{3}$", "default": "TRY", "description": "ISO 4217 code: TRY or any currency with a daily Central Bank of Türkiye (TCMB) buying rate (case-insensitive). Commission is converted to TRY at the order date's TCMB buying rate; other codes return `422 unsupported_currency`" },
           "clickId": { "type": ["string", "null"], "maxLength": 64, "description": "The `cs_click` value from the landing URL" },
           "lines": {
             "type": "array",
@@ -464,7 +469,7 @@
               "properties": {
                 "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
                 "quantity": { "type": "integer", "minimum": 1, "maximum": 100000 },
-                "unitPrice": { "type": "number", "minimum": 0, "maximum": 9999999999, "description": "Paid unit price: after discount, tax included, shipping excluded. The lines of one product may add up to at most 9,999,999,999.99 (else `422 amount_too_large`)" }
+                "unitPrice": { "type": "number", "minimum": 0, "maximum": 9999999999, "description": "Paid unit price: after discount, tax included, shipping excluded. The total for one product must not exceed 9,999,999,999.99 in either the order currency or TRY (`422 amount_too_large`)" }
               }
             }
           }

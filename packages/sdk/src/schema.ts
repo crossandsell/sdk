@@ -119,7 +119,7 @@ export interface paths {
         put?: never;
         /**
          * Report a paid order
-         * @description Only the click in `clickId` (the `cs_click` value) can be credited; an order without `clickId` is accepted and not credited. When nothing is credited the response says why in `reason`; clickId problems also show as warnings in the panel's API errors list. Sending the same order again creates nothing new; a different amount for a credited product returns `409 order_conflict`. Only TRY is accepted in Beta; another `currency` returns `422 unsupported_currency`. Rate limit: about 300 requests per minute per store.
+         * @description Only the click in `clickId` (the `cs_click` value) can be credited; an order without `clickId` is accepted and not credited. When nothing is credited the response says why in `reason`; clickId problems also show as warnings in the panel's API errors list. Sending the same order again creates nothing new; a different amount for a credited product returns `409 order_conflict`. Send the original amount in TRY or a currency with a daily TCMB buying rate. Commission is charged in TRY at the rate for the order date in Istanbul. If no rates were published that day, the most recent rates from the previous 7 days apply. Unsupported codes return `422 unsupported_currency`. Rate limit: about 300 requests per minute per store.
          */
         post: operations["createOrder"];
         delete?: never;
@@ -199,7 +199,7 @@ export interface components {
                 /** @enum {string} */
                 type: "invalid_request_error" | "authentication_error" | "rate_limit_error" | "api_error";
                 /** @enum {string} */
-                code: "missing_key" | "invalid_key" | "revoked_key" | "rate_limited" | "validation_error" | "url_not_on_domain" | "catalog_limit" | "unknown_product" | "too_many_products" | "too_many_offers" | "locked_offer" | "swap_required" | "not_found" | "invalid_date" | "unsupported_currency" | "amount_too_large" | "order_conflict" | "invalid_token" | "domain_verification_failed" | "server_error";
+                code: "missing_key" | "invalid_key" | "revoked_key" | "rate_limited" | "validation_error" | "url_not_on_domain" | "catalog_limit" | "unknown_product" | "too_many_products" | "too_many_offers" | "locked_offer" | "swap_required" | "not_found" | "invalid_date" | "unsupported_currency" | "fx_unavailable" | "amount_too_large" | "order_conflict" | "invalid_token" | "domain_verification_failed" | "server_error";
                 /** @description The field the error is about, if any */
                 param: string | null;
                 issues?: {
@@ -319,7 +319,7 @@ export interface components {
              */
             createdAt: string;
             /**
-             * @description Only TRY in Beta (case-insensitive); any other currency returns `422 unsupported_currency`
+             * @description ISO 4217 code: TRY or any currency with a daily Central Bank of Türkiye (TCMB) buying rate (case-insensitive). Commission is converted to TRY at the order date's TCMB buying rate; other codes return `422 unsupported_currency`
              * @default TRY
              */
             currency?: string | null;
@@ -328,7 +328,7 @@ export interface components {
             lines: {
                 productId: string;
                 quantity: number;
-                /** @description Paid unit price: after discount, tax included, shipping excluded. The lines of one product may add up to at most 9,999,999,999.99 (else `422 amount_too_large`) */
+                /** @description Paid unit price: after discount, tax included, shipping excluded. The total for one product must not exceed 9,999,999,999.99 in either the order currency or TRY (`422 amount_too_large`) */
                 unitPrice: number;
             }[];
         };
@@ -599,6 +599,15 @@ export interface operations {
             409: components["responses"]["Error"];
             422: components["responses"]["Error"];
             429: components["responses"]["RateLimited"];
+            /** @description `fx_unavailable` — TCMB exchange rates could not be obtained. Retry the same order later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     refundOrder: {

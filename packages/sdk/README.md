@@ -41,7 +41,7 @@ await cs.orders.create({
 });
 ```
 
-Açılış adresinde `cs_click` varsa siparişle ilişkilendirin ve `orders.create` çağrısında `clickId` olarak gönderin. Alan adınızı doğrulamak için `store.get()` ile aldığınız `verificationCode` değerini alan adınızda `/.well-known/crossandsell-verification.txt` dosyasına koyup `domain.verify()` çağırın.
+Açılış adresinde `cs_click` varsa siparişle ilişkilendirin ve `orders.create` çağrısında `clickId` olarak gönderin. `currency` varsayılanı TRY; TCMB'nin günlük kur yayımladığı her para birimi (EUR, USD…) kabul edilir, komisyon sipariş gününün kuruyla TL'ye çevrilir. Kur o an alınamazsa `503 fx_unavailable` döner: aynı siparişi sonra yeniden gönderin, yeni kayıt oluşmaz. Alan adınızı doğrulamak için `store.get()` ile aldığınız `verificationCode` değerini alan adınızda `/.well-known/crossandsell-verification.txt` dosyasına koyup `domain.verify()` çağırın.
 
 ### Hata yakalama
 
@@ -107,7 +107,7 @@ await cs.orders.create({
 });
 ```
 
-If the landing URL contains `cs_click`, associate it with the order and pass it as `clickId` to `orders.create`. To verify your domain, put the `verificationCode` returned by `store.get()` in `/.well-known/crossandsell-verification.txt` on your domain, then call `domain.verify()`.
+If the landing URL contains `cs_click`, associate it with the order and pass it as `clickId` to `orders.create`. `currency` defaults to TRY; any currency with a daily Central Bank of Türkiye (TCMB) rate (EUR, USD…) is accepted and commission is converted to TRY at the order date's rate. If rates are briefly unavailable you get `503 fx_unavailable`: resend the same order later, nothing is duplicated. To verify your domain, put the `verificationCode` returned by `store.get()` in `/.well-known/crossandsell-verification.txt` on your domain, then call `domain.verify()`.
 
 ### Handle errors
 
