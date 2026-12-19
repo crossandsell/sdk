@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: crossandsell 1.0.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "Addons::name::crossandsell"
+msgid "Cross&Sell"
+msgstr "Cross&Sell"
+
+msgctxt "Addons::description::crossandsell"
+msgid "Show partner offers and sync public products and paid orders."
+msgstr "Предложения партнёров, передача общедоступных товаров и оплаченных заказов."
+
+msgctxt "SettingsSections::crossandsell::general"
+msgid "Connection and offers"
+msgstr "Подключение и предложения"
+
+msgctxt "SettingsOptions::crossandsell::api_key"
+msgid "Store API key"
+msgstr "Ключ API магазина"
+
+msgctxt "SettingsOptions::crossandsell::enabled"
+msgid "Show offers on product pages"
+msgstr "Показывать предложения на страницах товаров"
+
+msgctxt "SettingsOptions::crossandsell::heading"
+msgid "Offer heading (optional)"
+msgstr "Заголовок предложений (необязательно)"
+
+msgctxt "SettingsOptions::crossandsell::max_offers"
+msgid "Maximum offers"
+msgstr "Максимум предложений"
+
+msgctxt "SettingsOptions::crossandsell::refund_status"
+msgid "Custom order status for full refunds only"
+msgstr "Особый статус заказа только для полного возврата"
+
+msgctxt "SettingsOptions::crossandsell::connection"
+msgid "Store connection"
+msgstr "Подключение магазина"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::1"
+msgid "1"
+msgstr "1"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::2"
+msgid "2"
+msgstr "2"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::3"
+msgid "3"
+msgstr "3"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::4"
+msgid "4"
+msgstr "4"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::5"
+msgid "5"
+msgstr "5"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::6"
+msgid "6"
+msgstr "6"
+
+msgctxt "Languages::crossandsell.offers"
+msgid "Partner offers"
+msgstr "Предложения партнёров"
+
+msgctxt "Languages::crossandsell.key_help"
+msgid "Get the key at app.crossandsell.com/panel and save the settings. Leave it blank to keep the current key."
+msgstr "Получите ключ на app.crossandsell.com/panel и сохраните настройки. Оставьте поле пустым, чтобы сохранить текущий ключ."
+
+msgctxt "Languages::crossandsell.no_refund_status"
+msgid "No separate status"
+msgstr "Нет отдельного статуса"
+
+msgctxt "Languages::crossandsell.connected"
+msgid "Store connection verified."
+msgstr "Подключение к магазину подтверждено."
+
+msgctxt "Languages::crossandsell.connection_error"
+msgid "Connection failed. Check the key. The previous connection was kept."
+msgstr "Не удалось подключиться. Проверьте ключ. Предыдущее подключение сохранено."
+
+msgctxt "Languages::crossandsell.file_error"
+msgid "Could not publish the verification file. Check the domain and the .well-known directory."
+msgstr "Не удалось разместить файл проверки. Проверьте домен и каталог .well-known."
+
+msgctxt "Languages::crossandsell.order_error"
+msgid "Order notification failed. Check the order in the Cross&Sell panel."
+msgstr "Не удалось отправить заказ. Проверьте его в панели Cross&Sell."
+
+msgctxt "Languages::crossandsell.sync_error"
+msgid "Product sync failed. Check the connection and catalogue limits in the panel, then retry."
+msgstr "Не удалось передать товары. Проверьте подключение и лимит каталога в панели и повторите попытку."
+
+msgctxt "Languages::crossandsell.verify_error"
+msgid "Verification failed. Check the public verification file and retry."
+msgstr "Проверка не пройдена. Проверьте доступность файла и повторите попытку."
+
+msgctxt "Languages::crossandsell.test"
+msgid "Test"
+msgstr "Тестовый режим"
+
+msgctxt "Languages::crossandsell.live"
+msgid "Live"
+msgstr "Рабочий режим"
+
+msgctxt "Languages::crossandsell.sync"
+msgid "Send all products"
+msgstr "Отправить все товары"
+
+msgctxt "Languages::crossandsell.verify"
+msgid "Verify domain"
+msgstr "Подтвердить домен"
+
+msgctxt "Languages::crossandsell.verified"
+msgid "Domain verified"
+msgstr "Домен подтверждён"
+
+msgctxt "Languages::crossandsell.busy"
+msgid "Working… Products sent"
+msgstr "Выполняется… Отправлено товаров"
+
+msgctxt "Languages::crossandsell.wait"
+msgid "Retrying after this many seconds"
+msgstr "Повтор через указанное число секунд"
+
+msgctxt "Languages::crossandsell.done"
+msgid "Finished. Products sent"
+msgstr "Готово. Отправлено товаров"

@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: crossandsell 1.0.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "Addons::name::crossandsell"
+msgid "Cross&Sell"
+msgstr "Cross&Sell"
+
+msgctxt "Addons::description::crossandsell"
+msgid "Show partner offers and sync public products and paid orders."
+msgstr "Partner tekliflerini gösterir, herkese açık ürünleri ve ödenen siparişleri gönderir."
+
+msgctxt "SettingsSections::crossandsell::general"
+msgid "Connection and offers"
+msgstr "Bağlantı ve teklifler"
+
+msgctxt "SettingsOptions::crossandsell::api_key"
+msgid "Store API key"
+msgstr "Mağaza API anahtarı"
+
+msgctxt "SettingsOptions::crossandsell::enabled"
+msgid "Show offers on product pages"
+msgstr "Ürün sayfalarında teklifleri göster"
+
+msgctxt "SettingsOptions::crossandsell::heading"
+msgid "Offer heading (optional)"
+msgstr "Teklif başlığı (isteğe bağlı)"
+
+msgctxt "SettingsOptions::crossandsell::max_offers"
+msgid "Maximum offers"
+msgstr "En fazla teklif sayısı"
+
+msgctxt "SettingsOptions::crossandsell::refund_status"
+msgid "Custom order status for full refunds only"
+msgstr "Yalnız tam iadede kullanılan özel sipariş durumu"
+
+msgctxt "SettingsOptions::crossandsell::connection"
+msgid "Store connection"
+msgstr "Mağaza bağlantısı"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::1"
+msgid "1"
+msgstr "1"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::2"
+msgid "2"
+msgstr "2"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::3"
+msgid "3"
+msgstr "3"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::4"
+msgid "4"
+msgstr "4"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::5"
+msgid "5"
+msgstr "5"
+
+msgctxt "SettingsVariants::crossandsell::max_offers::6"
+msgid "6"
+msgstr "6"
+
+msgctxt "Languages::crossandsell.offers"
+msgid "Partner offers"
+msgstr "Partner mağazaların teklifleri"
+
+msgctxt "Languages::crossandsell.key_help"
+msgid "Get the key at app.crossandsell.com/panel and save the settings. Leave it blank to keep the current key."
+msgstr "Anahtarı app.crossandsell.com/panel üzerinden alıp ayarları kaydedin. Mevcut anahtarı korumak için alanı boş bırakın."
+
+msgctxt "Languages::crossandsell.no_refund_status"
+msgid "No separate status"
+msgstr "Ayrı durum yok"
+
+msgctxt "Languages::crossandsell.connected"
+msgid "Store connection verified."
+msgstr "Mağaza bağlantısı doğrulandı."
+
+msgctxt "Languages::crossandsell.connection_error"
+msgid "Connection failed. Check the key. The previous connection was kept."
+msgstr "Bağlantı kurulamadı. Anahtarı kontrol edin. Önceki bağlantı korundu."
+
+msgctxt "Languages::crossandsell.file_error"
+msgid "Could not publish the verification file. Check the domain and the .well-known directory."
+msgstr "Doğrulama dosyası yayınlanamadı. Alan adını ve .well-known klasörünü kontrol edin."
+
+msgctxt "Languages::crossandsell.order_error"
+msgid "Order notification failed. Check the order in the Cross&Sell panel."
+msgstr "Sipariş bildirilemedi. Siparişi Cross&Sell panelinden kontrol edin."
+
+msgctxt "Languages::crossandsell.sync_error"
+msgid "Product sync failed. Check the connection and catalogue limits in the panel, then retry."
+msgstr "Ürünler gönderilemedi. Panelden bağlantıyı ve katalog sınırını kontrol edip yeniden deneyin."
+
+msgctxt "Languages::crossandsell.verify_error"
+msgid "Verification failed. Check the public verification file and retry."
+msgstr "Doğrulama başarısız. Dosyanın herkese açık olduğunu kontrol edip yeniden deneyin."
+
+msgctxt "Languages::crossandsell.test"
+msgid "Test"
+msgstr "Test"
+
+msgctxt "Languages::crossandsell.live"
+msgid "Live"
+msgstr "Canlı"
+
+msgctxt "Languages::crossandsell.sync"
+msgid "Send all products"
+msgstr "Tüm ürünleri gönder"
+
+msgctxt "Languages::crossandsell.verify"
+msgid "Verify domain"
+msgstr "Doğrula"
+
+msgctxt "Languages::crossandsell.verified"
+msgid "Domain verified"
+msgstr "Alan adı doğrulandı"
+
+msgctxt "Languages::crossandsell.busy"
+msgid "Working… Products sent"
+msgstr "İşlem sürüyor. Gönderilen ürün sayısı"
+
+msgctxt "Languages::crossandsell.wait"
+msgid "Retrying after this many seconds"
+msgstr "Yeniden denemeye kalan saniye"
+
+msgctxt "Languages::crossandsell.done"
+msgid "Finished. Products sent"
+msgstr "Tamamlandı. Gönderilen ürün sayısı"
