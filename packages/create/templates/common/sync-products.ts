@@ -1,0 +1,45 @@
+// Ürünlerinizi Cross&Sell'e gönderir. Aynı `id` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same `id` updates the product; at most 500 products per request.
+import type { ProductInput } from 'crossandsell';
+import { crossSell } from './client{{IMPORT_EXT}}';
+
+// TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
+export interface StoreProduct {
+  id: string | number;
+  name: string;
+  slug: string;
+  image?: string | null;
+  price?: number | null;
+  discountedPrice?: number | null;
+  stock?: number | null;
+  categories?: string[];
+  brand?: string | null;
+  isActive?: boolean;
+}
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = '{{SITE_URL}}';
+
+export function toProductInput(product: StoreProduct): ProductInput {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: `${SITE_URL}/urun/${product.slug}`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+export async function syncProducts(products: StoreProduct[]) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}

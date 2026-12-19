@@ -1,0 +1,1486 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/client.mjs 1`] = `
+"// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
+// Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
+import { CrossSell } from 'crossandsell';
+
+/** @type {CrossSell | undefined} */
+let client;
+
+/** İlk çağrıda oluşturulur; anahtar CROSSANDSELL_API_KEY ortam değişkeninden okunur. / Created on first use from CROSSANDSELL_API_KEY. */
+export function crossSell() {
+  if (!client) {
+    const apiKey = process.env.CROSSANDSELL_API_KEY;
+    if (!apiKey) throw new Error('CROSSANDSELL_API_KEY is not set');
+    client = new CrossSell({ apiKey });
+  }
+  return client;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/offers-snippet.html 1`] = `
+"<!--
+  Cross&Sell partner teklifleri: ürün sayfanızın şablonuna yapıştırın, data-product-id'yi ürün kimliğinizle doldurun.
+  Cross&Sell partner offers: paste into your product page template and set data-product-id to your product id.
+  - Teklifleri /crossandsell/offers ucundan alır (crossandsell/router); teklif yoksa hiçbir şey göstermez.
+  - Kart ekranda görünür olunca impression_url bir kez çağrılır; tıklama click_url'e gider.
+  - Ziyaretçi kimliği localStorage'da (cs_visitor); adreste cs_click varsa 7 günlük cs_click çerezine yazılır.
+  Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
+-->
+<section class="crossandsell-offers" data-product-id="PRODUCT_ID" data-placement="product_page" hidden>
+  <h2 class="crossandsell-offers__title">Bunlar da ilginizi çekebilir</h2>
+  <div class="crossandsell-offers__grid"></div>
+</section>
+<style>
+  .crossandsell-offers { margin: 32px 0; }
+  .crossandsell-offers__title { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  .crossandsell-offers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .crossandsell-offers__card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px; color: inherit; text-decoration: none; }
+  .crossandsell-offers__card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; }
+  .crossandsell-offers__name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .crossandsell-offers__store { font-size: 12px; opacity: .7; }
+  .crossandsell-offers__price { font-size: 14px; font-weight: 700; }
+</style>
+<script>
+  (function () {
+    var root = document.querySelector('.crossandsell-offers');
+    if (!root) return;
+    var grid = root.querySelector('.crossandsell-offers__grid');
+
+    function randomId() {
+      return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+    function visitorId() {
+      try {
+        var id = localStorage.getItem('cs_visitor');
+        if (!id) { id = randomId(); localStorage.setItem('cs_visitor', id); }
+        return id;
+      } catch (e) { return randomId(); }
+    }
+    var clickId = new URLSearchParams(location.search).get('cs_click');
+    if (clickId) {
+      document.cookie = 'cs_click=' + encodeURIComponent(clickId) + '; Max-Age=' + 7 * 24 * 60 * 60 + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+    function price(value, currency) {
+      if (value == null) return '';
+      try { return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency || 'TRY' }).format(value); }
+      catch (e) { return value + ' ' + (currency || ''); }
+    }
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+    function impression(card, url) {
+      var sent = false;
+      function send() {
+        if (sent) return;
+        sent = true;
+        fetch(url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(function () {});
+      }
+      if (!('IntersectionObserver' in window)) return send();
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) { send(); observer.disconnect(); }
+      }, { threshold: 0.5 });
+      observer.observe(card);
+    }
+
+    var query = new URLSearchParams({ product_id: root.dataset.productId, visitor: visitorId(), placement: root.dataset.placement || 'product_page' });
+    fetch('/crossandsell/offers?' + query, { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : { data: [] }; })
+      .then(function (body) {
+        var offers = Array.isArray(body.data) ? body.data : [];
+        if (!offers.length) return;
+        offers.forEach(function (offer) {
+          var card = el('a', 'crossandsell-offers__card');
+          card.href = offer.click_url;
+          card.rel = 'sponsored noopener';
+          if (offer.image_url) {
+            var img = el('img');
+            img.src = offer.image_url;
+            img.alt = '';
+            img.loading = 'lazy';
+            card.appendChild(img);
+          }
+          card.appendChild(el('span', 'crossandsell-offers__name', offer.title));
+          card.appendChild(el('span', 'crossandsell-offers__store', offer.store_name));
+          card.appendChild(el('span', 'crossandsell-offers__price', price(offer.price, offer.currency)));
+          grid.appendChild(card);
+          impression(card, offer.impression_url);
+        });
+        root.hidden = false;
+      })
+      .catch(function () {});
+  })();
+</script>
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/report-order.mjs 1`] = `
+"// Ödeme tamamlanınca siparişi bildirir; satış, ziyaretçinin geldiği tıklamaya bağlanır.
+// Reports an order once it is paid; the sale is linked to the click the shopper came from.
+//
+// cs_click: Ziyaretçi bir partner teklifinden geldiğinde ürün sayfanızın adresinde \`?cs_click=…\` olur.
+// Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
+// ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
+// \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+//
+// cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
+// Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
+// and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
+// An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
+// Sending the same order again creates nothing new. Only TRY in Beta.
+import { crossSell } from './client.mjs';
+
+/** @param {string | null | undefined} cookieHeader */
+export function clickIdFromCookie(cookieHeader) {
+  const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+/**
+ * TODO: Kendi sipariş modelinize göre eşleyin. / Map from your own order model.
+ * createdAt: gelecekte olamaz, 8 günden eski olamaz / not in the future, not older than 8 days.
+ * unitPrice: ödenen birim fiyat; indirim sonrası, vergi dahil, kargo hariç / paid unit price; after discount, tax included, shipping excluded.
+ * @param {{ id: string | number, number?: string | null, createdAt: Date, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
+ */
+export async function reportOrder(order) {
+  /** @type {import('crossandsell').OrderInput} */
+  const input = {
+    id: String(order.id),
+    number: order.number ?? null,
+    createdAt: order.createdAt.toISOString(),
+    currency: 'TRY',
+    clickId: order.clickId ?? null,
+    lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
+  };
+  return crossSell().orders.create(input);
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/router.mjs 1`] = `
+"// GET /crossandsell/offers?product_id=…&visitor=…[&placement=…]
+// Partner tekliflerini sunucudan alır; offers-snippet.html bu ucu çağırır. Hata olursa boş liste döner (sayfa tekliflersiz açılır).
+// Fetches partner offers on the server; offers-snippet.html calls this route. On error it returns an empty list.
+// Bağlama / Mount: app.use(crossSellRouter)
+import { Router } from 'express';
+import { crossSell } from './client.mjs';
+
+const PLACEMENTS = /** @type {const} */ (['product_page', 'cart_drawer', 'cart_page', 'checkout', 'thank_you']);
+
+export const crossSellRouter = Router();
+
+crossSellRouter.get('/crossandsell/offers', async (req, res) => {
+  // Her \`impression_url\` tek ziyaretçiye bağlı: paylaşılan önbelleğe alınmaz. / Each \`impression_url\` belongs to one visitor: never cache it in a shared cache.
+  res.set('Cache-Control', 'private, no-store');
+  const productId = typeof req.query.product_id === 'string' ? req.query.product_id : '';
+  const visitor = typeof req.query.visitor === 'string' ? req.query.visitor : '';
+  const placement = PLACEMENTS.find((item) => item === req.query.placement) ?? 'product_page';
+  if (!productId || !visitor || productId.length > 128 || visitor.length > 128) {
+    res.status(400).json({ data: [] });
+    return;
+  }
+  try {
+    const result = await crossSell().offers.list({ product_id: productId, visitor, placement });
+    res.json({ data: result.data });
+  } catch {
+    res.json({ data: [] });
+  }
+});
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/sync-products.mjs 1`] = `
+"// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
+import { crossSell } from './client.mjs';
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = 'https://ornek.com';
+
+/**
+ * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
+ * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
+ * @returns {import('crossandsell').ProductInput}
+ */
+export function toProductInput(product) {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: \`\${SITE_URL}/urun/\${product.slug}\`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+/** @param {Parameters<typeof toProductInput>[0][]} products */
+export async function syncProducts(products) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-js 1`] = `
+[
+  "crossandsell/client.mjs",
+  "crossandsell/sync-products.mjs",
+  "crossandsell/report-order.mjs",
+  "crossandsell/router.mjs",
+  "crossandsell/offers-snippet.html",
+]
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/client.ts 1`] = `
+"// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
+// Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
+import { CrossSell } from 'crossandsell';
+
+let client: CrossSell | undefined;
+
+/** İlk çağrıda oluşturulur; anahtar CROSSANDSELL_API_KEY ortam değişkeninden okunur. / Created on first use from CROSSANDSELL_API_KEY. */
+export function crossSell(): CrossSell {
+  if (!client) {
+    const apiKey = process.env.CROSSANDSELL_API_KEY;
+    if (!apiKey) throw new Error('CROSSANDSELL_API_KEY is not set');
+    client = new CrossSell({ apiKey });
+  }
+  return client;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/offers-snippet.html 1`] = `
+"<!--
+  Cross&Sell partner teklifleri: ürün sayfanızın şablonuna yapıştırın, data-product-id'yi ürün kimliğinizle doldurun.
+  Cross&Sell partner offers: paste into your product page template and set data-product-id to your product id.
+  - Teklifleri /crossandsell/offers ucundan alır (crossandsell/router); teklif yoksa hiçbir şey göstermez.
+  - Kart ekranda görünür olunca impression_url bir kez çağrılır; tıklama click_url'e gider.
+  - Ziyaretçi kimliği localStorage'da (cs_visitor); adreste cs_click varsa 7 günlük cs_click çerezine yazılır.
+  Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
+-->
+<section class="crossandsell-offers" data-product-id="PRODUCT_ID" data-placement="product_page" hidden>
+  <h2 class="crossandsell-offers__title">Bunlar da ilginizi çekebilir</h2>
+  <div class="crossandsell-offers__grid"></div>
+</section>
+<style>
+  .crossandsell-offers { margin: 32px 0; }
+  .crossandsell-offers__title { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  .crossandsell-offers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .crossandsell-offers__card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px; color: inherit; text-decoration: none; }
+  .crossandsell-offers__card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; }
+  .crossandsell-offers__name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .crossandsell-offers__store { font-size: 12px; opacity: .7; }
+  .crossandsell-offers__price { font-size: 14px; font-weight: 700; }
+</style>
+<script>
+  (function () {
+    var root = document.querySelector('.crossandsell-offers');
+    if (!root) return;
+    var grid = root.querySelector('.crossandsell-offers__grid');
+
+    function randomId() {
+      return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+    function visitorId() {
+      try {
+        var id = localStorage.getItem('cs_visitor');
+        if (!id) { id = randomId(); localStorage.setItem('cs_visitor', id); }
+        return id;
+      } catch (e) { return randomId(); }
+    }
+    var clickId = new URLSearchParams(location.search).get('cs_click');
+    if (clickId) {
+      document.cookie = 'cs_click=' + encodeURIComponent(clickId) + '; Max-Age=' + 7 * 24 * 60 * 60 + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+    function price(value, currency) {
+      if (value == null) return '';
+      try { return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency || 'TRY' }).format(value); }
+      catch (e) { return value + ' ' + (currency || ''); }
+    }
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+    function impression(card, url) {
+      var sent = false;
+      function send() {
+        if (sent) return;
+        sent = true;
+        fetch(url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(function () {});
+      }
+      if (!('IntersectionObserver' in window)) return send();
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) { send(); observer.disconnect(); }
+      }, { threshold: 0.5 });
+      observer.observe(card);
+    }
+
+    var query = new URLSearchParams({ product_id: root.dataset.productId, visitor: visitorId(), placement: root.dataset.placement || 'product_page' });
+    fetch('/crossandsell/offers?' + query, { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : { data: [] }; })
+      .then(function (body) {
+        var offers = Array.isArray(body.data) ? body.data : [];
+        if (!offers.length) return;
+        offers.forEach(function (offer) {
+          var card = el('a', 'crossandsell-offers__card');
+          card.href = offer.click_url;
+          card.rel = 'sponsored noopener';
+          if (offer.image_url) {
+            var img = el('img');
+            img.src = offer.image_url;
+            img.alt = '';
+            img.loading = 'lazy';
+            card.appendChild(img);
+          }
+          card.appendChild(el('span', 'crossandsell-offers__name', offer.title));
+          card.appendChild(el('span', 'crossandsell-offers__store', offer.store_name));
+          card.appendChild(el('span', 'crossandsell-offers__price', price(offer.price, offer.currency)));
+          grid.appendChild(card);
+          impression(card, offer.impression_url);
+        });
+        root.hidden = false;
+      })
+      .catch(function () {});
+  })();
+</script>
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/report-order.ts 1`] = `
+"// Ödeme tamamlanınca siparişi bildirir; satış, ziyaretçinin geldiği tıklamaya bağlanır.
+// Reports an order once it is paid; the sale is linked to the click the shopper came from.
+//
+// cs_click: Ziyaretçi bir partner teklifinden geldiğinde ürün sayfanızın adresinde \`?cs_click=…\` olur.
+// Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
+// ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
+// \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+//
+// cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
+// Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
+// and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
+// An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
+// Sending the same order again creates nothing new. Only TRY in Beta.
+import type { OrderInput } from 'crossandsell';
+import { crossSell } from './client.js';
+
+// TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.
+export interface PaidOrder {
+  id: string | number;
+  number?: string | null;
+  /** Sipariş zamanı: gelecekte olamaz, 8 günden eski olamaz. / Not in the future, not older than 8 days. */
+  createdAt: Date;
+  clickId?: string | null;
+  lines: Array<{
+    productId: string | number;
+    quantity: number;
+    /** Ödenen birim fiyat: indirim sonrası, vergi dahil, kargo hariç. / Paid unit price: after discount, tax included, shipping excluded. */
+    unitPrice: number;
+  }>;
+}
+
+export function clickIdFromCookie(cookieHeader: string | null | undefined): string | null {
+  const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+export async function reportOrder(order: PaidOrder) {
+  const input: OrderInput = {
+    id: String(order.id),
+    number: order.number ?? null,
+    createdAt: order.createdAt.toISOString(),
+    currency: 'TRY',
+    clickId: order.clickId ?? null,
+    lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
+  };
+  return crossSell().orders.create(input);
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/router.ts 1`] = `
+"// GET /crossandsell/offers?product_id=…&visitor=…[&placement=…]
+// Partner tekliflerini sunucudan alır; offers-snippet.html bu ucu çağırır. Hata olursa boş liste döner (sayfa tekliflersiz açılır).
+// Fetches partner offers on the server; offers-snippet.html calls this route. On error it returns an empty list.
+// Bağlama / Mount: app.use(crossSellRouter)
+import { Router, type Request, type Response } from 'express';
+import { crossSell } from './client.js';
+
+const PLACEMENTS = ['product_page', 'cart_drawer', 'cart_page', 'checkout', 'thank_you'] as const;
+type Placement = (typeof PLACEMENTS)[number];
+
+export const crossSellRouter = Router();
+
+crossSellRouter.get('/crossandsell/offers', async (req: Request, res: Response) => {
+  // Her \`impression_url\` tek ziyaretçiye bağlı: paylaşılan önbelleğe alınmaz. / Each \`impression_url\` belongs to one visitor: never cache it in a shared cache.
+  res.set('Cache-Control', 'private, no-store');
+  const productId = typeof req.query.product_id === 'string' ? req.query.product_id : '';
+  const visitor = typeof req.query.visitor === 'string' ? req.query.visitor : '';
+  const placement: Placement = PLACEMENTS.find((item) => item === req.query.placement) ?? 'product_page';
+  if (!productId || !visitor || productId.length > 128 || visitor.length > 128) {
+    res.status(400).json({ data: [] });
+    return;
+  }
+  try {
+    const result = await crossSell().offers.list({ product_id: productId, visitor, placement });
+    res.json({ data: result.data });
+  } catch {
+    res.json({ data: [] });
+  }
+});
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/sync-products.ts 1`] = `
+"// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
+import type { ProductInput } from 'crossandsell';
+import { crossSell } from './client.js';
+
+// TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
+export interface StoreProduct {
+  id: string | number;
+  name: string;
+  slug: string;
+  image?: string | null;
+  price?: number | null;
+  discountedPrice?: number | null;
+  stock?: number | null;
+  categories?: string[];
+  brand?: string | null;
+  isActive?: boolean;
+}
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = 'https://ornek.com';
+
+export function toProductInput(product: StoreProduct): ProductInput {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: \`\${SITE_URL}/urun/\${product.slug}\`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+export async function syncProducts(products: StoreProduct[]) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > express-ts 1`] = `
+[
+  "crossandsell/client.ts",
+  "crossandsell/sync-products.ts",
+  "crossandsell/report-order.ts",
+  "crossandsell/router.ts",
+  "crossandsell/offers-snippet.html",
+]
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-js > app/api/crossandsell/offers/route.js 1`] = `
+"// GET /api/crossandsell/offers?product_id=…&visitor=…[&placement=…]
+// Partner tekliflerini sunucudan alır; CrossSellOffers bileşeni bu ucu çağırır. Hata olursa boş liste döner (sayfa tekliflersiz açılır).
+// Fetches partner offers on the server; the CrossSellOffers component calls this route. On error it returns an empty list.
+import { NextResponse } from 'next/server';
+import { crossSell } from '../../../../crossandsell/client';
+
+export const dynamic = 'force-dynamic';
+
+const PLACEMENTS = /** @type {const} */ (['product_page', 'cart_drawer', 'cart_page', 'checkout', 'thank_you']);
+// Her \`impression_url\` tek ziyaretçiye bağlı: paylaşılan önbelleğe alınmaz. / Each \`impression_url\` belongs to one visitor: never cache it in a shared cache.
+const HEADERS = { 'Cache-Control': 'private, no-store' };
+
+/** @param {import('next/server').NextRequest} request */
+export async function GET(request) {
+  const params = request.nextUrl.searchParams;
+  const productId = params.get('product_id') ?? '';
+  const visitor = params.get('visitor') ?? '';
+  const placement = PLACEMENTS.find((item) => item === params.get('placement')) ?? 'product_page';
+  if (!productId || !visitor || productId.length > 128 || visitor.length > 128) {
+    return NextResponse.json({ data: [] }, { status: 400, headers: HEADERS });
+  }
+  try {
+    const result = await crossSell().offers.list({ product_id: productId, visitor, placement });
+    return NextResponse.json({ data: result.data }, { headers: HEADERS });
+  } catch {
+    return NextResponse.json({ data: [] }, { headers: HEADERS });
+  }
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-js > components/CrossSellOffers.jsx 1`] = `
+"'use client';
+
+// Partner tekliflerini ürün sayfanızda gösterir. / Shows partner offers on your product page.
+// Kullanım / Usage: <CrossSellOffers productId={product.id} />
+// - Teklifleri /api/crossandsell/offers ucundan alır; teklif yoksa hiçbir şey çizmez.
+// - Kart ekranda görünür olunca \`impression_url\` bir kez çağrılır; tıklama \`click_url\`'e gider.
+// - Ziyaretçi kimliği localStorage'da rastgele üretilir (\`cs_visitor\`).
+// - Adreste \`cs_click\` varsa 7 günlük \`cs_click\` çerezine yazılır; siparişte reportOrder'a \`clickId\` olarak verin.
+// Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
+import { useEffect, useRef, useState } from 'react';
+
+const VISITOR_KEY = 'cs_visitor';
+const seen = new Set();
+
+function randomId() {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : \`\${Date.now().toString(36)}\${Math.random().toString(36).slice(2)}\`;
+}
+
+/** @returns {string} */
+function visitorId() {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (!id) {
+      id = randomId();
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+    return id;
+  } catch {
+    return randomId();
+  }
+}
+
+function keepClickId() {
+  const clickId = new URLSearchParams(window.location.search).get('cs_click');
+  if (!clickId) return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = \`cs_click=\${encodeURIComponent(clickId)}; Max-Age=\${7 * 24 * 60 * 60}; Path=/; SameSite=Lax\${secure}\`;
+}
+
+/** @param {number | null} price @param {string | null} currency */
+function formatPrice(price, currency) {
+  if (price == null) return '';
+  try {
+    return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency ?? 'TRY' }).format(price);
+  } catch {
+    return \`\${price} \${currency ?? ''}\`.trim();
+  }
+}
+
+/** @param {{ productId: string | number, placement?: 'product_page' | 'cart_drawer' | 'cart_page' | 'checkout' | 'thank_you', title?: string }} props */
+export default function CrossSellOffers({ productId, placement = 'product_page', title = 'Bunlar da ilginizi çekebilir' }) {
+  const [offers, setOffers] = useState(/** @type {import('crossandsell').Offer[]} */ ([]));
+
+  useEffect(() => {
+    keepClickId();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({ product_id: String(productId), visitor: visitorId(), placement });
+    fetch(\`/api/crossandsell/offers?\${query}\`, { signal: controller.signal, cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : { data: [] }))
+      .then((body) => setOffers(Array.isArray(body.data) ? body.data : []))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [productId, placement]);
+
+  if (offers.length === 0) return null;
+  return (
+    <section aria-label={title} style={{ margin: '32px 0' }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 12px' }}>{title}</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
+        {offers.map((offer) => (
+          <OfferCard key={offer.id} offer={offer} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** @param {{ offer: import('crossandsell').Offer }} props */
+function OfferCard({ offer }) {
+  const ref = /** @type {{ current: HTMLAnchorElement | null }} */ (useRef(null));
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || seen.has(offer.impression_url)) return undefined;
+    const send = () => {
+      if (seen.has(offer.impression_url)) return;
+      seen.add(offer.impression_url);
+      fetch(offer.impression_url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => undefined);
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      send();
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          send();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [offer.impression_url]);
+
+  return (
+    <a
+      ref={ref}
+      href={offer.click_url}
+      rel="sponsored noopener"
+      style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, border: '1px solid #e5e7eb', borderRadius: 12, color: 'inherit', textDecoration: 'none' }}
+    >
+      {offer.image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={offer.image_url} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 8 }} />
+      ) : null}
+      <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{offer.title}</span>
+      <span style={{ fontSize: 12, opacity: 0.7 }}>{offer.store_name}</span>
+      <span style={{ fontSize: 14, fontWeight: 700 }}>{formatPrice(offer.price, offer.currency)}</span>
+    </a>
+  );
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-js > crossandsell/client.js 1`] = `
+"// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
+// Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
+import { CrossSell } from 'crossandsell';
+
+/** @type {CrossSell | undefined} */
+let client;
+
+/** İlk çağrıda oluşturulur; anahtar CROSSANDSELL_API_KEY ortam değişkeninden okunur. / Created on first use from CROSSANDSELL_API_KEY. */
+export function crossSell() {
+  if (!client) {
+    const apiKey = process.env.CROSSANDSELL_API_KEY;
+    if (!apiKey) throw new Error('CROSSANDSELL_API_KEY is not set');
+    client = new CrossSell({ apiKey });
+  }
+  return client;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-js > crossandsell/report-order.js 1`] = `
+"// Ödeme tamamlanınca siparişi bildirir; satış, ziyaretçinin geldiği tıklamaya bağlanır.
+// Reports an order once it is paid; the sale is linked to the click the shopper came from.
+//
+// cs_click: Ziyaretçi bir partner teklifinden geldiğinde ürün sayfanızın adresinde \`?cs_click=…\` olur.
+// Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
+// ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
+// \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+//
+// cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
+// Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
+// and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
+// An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
+// Sending the same order again creates nothing new. Only TRY in Beta.
+import { crossSell } from './client';
+
+/** @param {string | null | undefined} cookieHeader */
+export function clickIdFromCookie(cookieHeader) {
+  const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+/**
+ * TODO: Kendi sipariş modelinize göre eşleyin. / Map from your own order model.
+ * createdAt: gelecekte olamaz, 8 günden eski olamaz / not in the future, not older than 8 days.
+ * unitPrice: ödenen birim fiyat; indirim sonrası, vergi dahil, kargo hariç / paid unit price; after discount, tax included, shipping excluded.
+ * @param {{ id: string | number, number?: string | null, createdAt: Date, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
+ */
+export async function reportOrder(order) {
+  /** @type {import('crossandsell').OrderInput} */
+  const input = {
+    id: String(order.id),
+    number: order.number ?? null,
+    createdAt: order.createdAt.toISOString(),
+    currency: 'TRY',
+    clickId: order.clickId ?? null,
+    lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
+  };
+  return crossSell().orders.create(input);
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-js > crossandsell/sync-products.js 1`] = `
+"// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
+import { crossSell } from './client';
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = 'https://ornek.com';
+
+/**
+ * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
+ * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
+ * @returns {import('crossandsell').ProductInput}
+ */
+export function toProductInput(product) {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: \`\${SITE_URL}/urun/\${product.slug}\`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+/** @param {Parameters<typeof toProductInput>[0][]} products */
+export async function syncProducts(products) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-js 1`] = `
+[
+  "crossandsell/client.js",
+  "crossandsell/sync-products.js",
+  "crossandsell/report-order.js",
+  "app/api/crossandsell/offers/route.js",
+  "components/CrossSellOffers.jsx",
+]
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts > app/api/crossandsell/offers/route.ts 1`] = `
+"// GET /api/crossandsell/offers?product_id=…&visitor=…[&placement=…]
+// Partner tekliflerini sunucudan alır; CrossSellOffers bileşeni bu ucu çağırır. Hata olursa boş liste döner (sayfa tekliflersiz açılır).
+// Fetches partner offers on the server; the CrossSellOffers component calls this route. On error it returns an empty list.
+import { NextResponse, type NextRequest } from 'next/server';
+import { crossSell } from '../../../../crossandsell/client';
+
+export const dynamic = 'force-dynamic';
+
+const PLACEMENTS = ['product_page', 'cart_drawer', 'cart_page', 'checkout', 'thank_you'] as const;
+type Placement = (typeof PLACEMENTS)[number];
+// Her \`impression_url\` tek ziyaretçiye bağlı: paylaşılan önbelleğe alınmaz. / Each \`impression_url\` belongs to one visitor: never cache it in a shared cache.
+const HEADERS = { 'Cache-Control': 'private, no-store' };
+
+export async function GET(request: NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const productId = params.get('product_id') ?? '';
+  const visitor = params.get('visitor') ?? '';
+  const placement: Placement = PLACEMENTS.find((item) => item === params.get('placement')) ?? 'product_page';
+  if (!productId || !visitor || productId.length > 128 || visitor.length > 128) {
+    return NextResponse.json({ data: [] }, { status: 400, headers: HEADERS });
+  }
+  try {
+    const result = await crossSell().offers.list({ product_id: productId, visitor, placement });
+    return NextResponse.json({ data: result.data }, { headers: HEADERS });
+  } catch {
+    return NextResponse.json({ data: [] }, { headers: HEADERS });
+  }
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts > components/CrossSellOffers.tsx 1`] = `
+"'use client';
+
+// Partner tekliflerini ürün sayfanızda gösterir. / Shows partner offers on your product page.
+// Kullanım / Usage: <CrossSellOffers productId={product.id} />
+// - Teklifleri /api/crossandsell/offers ucundan alır; teklif yoksa hiçbir şey çizmez.
+// - Kart ekranda görünür olunca \`impression_url\` bir kez çağrılır; tıklama \`click_url\`'e gider.
+// - Ziyaretçi kimliği localStorage'da rastgele üretilir (\`cs_visitor\`).
+// - Adreste \`cs_click\` varsa 7 günlük \`cs_click\` çerezine yazılır; siparişte reportOrder'a \`clickId\` olarak verin.
+// Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
+import { useEffect, useRef, useState } from 'react';
+import type { Offer } from 'crossandsell';
+
+const VISITOR_KEY = 'cs_visitor';
+const seen = new Set<string>();
+
+function randomId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : \`\${Date.now().toString(36)}\${Math.random().toString(36).slice(2)}\`;
+}
+
+function visitorId(): string {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (!id) {
+      id = randomId();
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+    return id;
+  } catch {
+    return randomId();
+  }
+}
+
+function keepClickId() {
+  const clickId = new URLSearchParams(window.location.search).get('cs_click');
+  if (!clickId) return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = \`cs_click=\${encodeURIComponent(clickId)}; Max-Age=\${7 * 24 * 60 * 60}; Path=/; SameSite=Lax\${secure}\`;
+}
+
+function formatPrice(price: number | null, currency: string | null): string {
+  if (price == null) return '';
+  try {
+    return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency ?? 'TRY' }).format(price);
+  } catch {
+    return \`\${price} \${currency ?? ''}\`.trim();
+  }
+}
+
+type Props = {
+  productId: string | number;
+  placement?: 'product_page' | 'cart_drawer' | 'cart_page' | 'checkout' | 'thank_you';
+  title?: string;
+};
+
+export default function CrossSellOffers({ productId, placement = 'product_page', title = 'Bunlar da ilginizi çekebilir' }: Props) {
+  const [offers, setOffers] = useState<Offer[]>([]);
+
+  useEffect(() => {
+    keepClickId();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({ product_id: String(productId), visitor: visitorId(), placement });
+    fetch(\`/api/crossandsell/offers?\${query}\`, { signal: controller.signal, cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : { data: [] }))
+      .then((body: { data?: Offer[] }) => setOffers(Array.isArray(body.data) ? body.data : []))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [productId, placement]);
+
+  if (offers.length === 0) return null;
+  return (
+    <section aria-label={title} style={{ margin: '32px 0' }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 12px' }}>{title}</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
+        {offers.map((offer) => (
+          <OfferCard key={offer.id} offer={offer} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OfferCard({ offer }: { offer: Offer }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || seen.has(offer.impression_url)) return undefined;
+    const send = () => {
+      if (seen.has(offer.impression_url)) return;
+      seen.add(offer.impression_url);
+      fetch(offer.impression_url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => undefined);
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      send();
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          send();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [offer.impression_url]);
+
+  return (
+    <a
+      ref={ref}
+      href={offer.click_url}
+      rel="sponsored noopener"
+      style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, border: '1px solid #e5e7eb', borderRadius: 12, color: 'inherit', textDecoration: 'none' }}
+    >
+      {offer.image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={offer.image_url} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 8 }} />
+      ) : null}
+      <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{offer.title}</span>
+      <span style={{ fontSize: 12, opacity: 0.7 }}>{offer.store_name}</span>
+      <span style={{ fontSize: 14, fontWeight: 700 }}>{formatPrice(offer.price, offer.currency)}</span>
+    </a>
+  );
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/client.ts 1`] = `
+"// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
+// Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
+import { CrossSell } from 'crossandsell';
+
+let client: CrossSell | undefined;
+
+/** İlk çağrıda oluşturulur; anahtar CROSSANDSELL_API_KEY ortam değişkeninden okunur. / Created on first use from CROSSANDSELL_API_KEY. */
+export function crossSell(): CrossSell {
+  if (!client) {
+    const apiKey = process.env.CROSSANDSELL_API_KEY;
+    if (!apiKey) throw new Error('CROSSANDSELL_API_KEY is not set');
+    client = new CrossSell({ apiKey });
+  }
+  return client;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/report-order.ts 1`] = `
+"// Ödeme tamamlanınca siparişi bildirir; satış, ziyaretçinin geldiği tıklamaya bağlanır.
+// Reports an order once it is paid; the sale is linked to the click the shopper came from.
+//
+// cs_click: Ziyaretçi bir partner teklifinden geldiğinde ürün sayfanızın adresinde \`?cs_click=…\` olur.
+// Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
+// ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
+// \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+//
+// cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
+// Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
+// and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
+// An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
+// Sending the same order again creates nothing new. Only TRY in Beta.
+import type { OrderInput } from 'crossandsell';
+import { crossSell } from './client';
+
+// TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.
+export interface PaidOrder {
+  id: string | number;
+  number?: string | null;
+  /** Sipariş zamanı: gelecekte olamaz, 8 günden eski olamaz. / Not in the future, not older than 8 days. */
+  createdAt: Date;
+  clickId?: string | null;
+  lines: Array<{
+    productId: string | number;
+    quantity: number;
+    /** Ödenen birim fiyat: indirim sonrası, vergi dahil, kargo hariç. / Paid unit price: after discount, tax included, shipping excluded. */
+    unitPrice: number;
+  }>;
+}
+
+export function clickIdFromCookie(cookieHeader: string | null | undefined): string | null {
+  const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+export async function reportOrder(order: PaidOrder) {
+  const input: OrderInput = {
+    id: String(order.id),
+    number: order.number ?? null,
+    createdAt: order.createdAt.toISOString(),
+    currency: 'TRY',
+    clickId: order.clickId ?? null,
+    lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
+  };
+  return crossSell().orders.create(input);
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/sync-products.ts 1`] = `
+"// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
+import type { ProductInput } from 'crossandsell';
+import { crossSell } from './client';
+
+// TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
+export interface StoreProduct {
+  id: string | number;
+  name: string;
+  slug: string;
+  image?: string | null;
+  price?: number | null;
+  discountedPrice?: number | null;
+  stock?: number | null;
+  categories?: string[];
+  brand?: string | null;
+  isActive?: boolean;
+}
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = 'https://ornek.com';
+
+export function toProductInput(product: StoreProduct): ProductInput {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: \`\${SITE_URL}/urun/\${product.slug}\`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+export async function syncProducts(products: StoreProduct[]) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts 1`] = `
+[
+  "crossandsell/client.ts",
+  "crossandsell/sync-products.ts",
+  "crossandsell/report-order.ts",
+  "app/api/crossandsell/offers/route.ts",
+  "components/CrossSellOffers.tsx",
+]
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/app/api/crossandsell/offers/route.ts 1`] = `
+"// GET /api/crossandsell/offers?product_id=…&visitor=…[&placement=…]
+// Partner tekliflerini sunucudan alır; CrossSellOffers bileşeni bu ucu çağırır. Hata olursa boş liste döner (sayfa tekliflersiz açılır).
+// Fetches partner offers on the server; the CrossSellOffers component calls this route. On error it returns an empty list.
+import { NextResponse, type NextRequest } from 'next/server';
+import { crossSell } from '../../../../crossandsell/client';
+
+export const dynamic = 'force-dynamic';
+
+const PLACEMENTS = ['product_page', 'cart_drawer', 'cart_page', 'checkout', 'thank_you'] as const;
+type Placement = (typeof PLACEMENTS)[number];
+// Her \`impression_url\` tek ziyaretçiye bağlı: paylaşılan önbelleğe alınmaz. / Each \`impression_url\` belongs to one visitor: never cache it in a shared cache.
+const HEADERS = { 'Cache-Control': 'private, no-store' };
+
+export async function GET(request: NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const productId = params.get('product_id') ?? '';
+  const visitor = params.get('visitor') ?? '';
+  const placement: Placement = PLACEMENTS.find((item) => item === params.get('placement')) ?? 'product_page';
+  if (!productId || !visitor || productId.length > 128 || visitor.length > 128) {
+    return NextResponse.json({ data: [] }, { status: 400, headers: HEADERS });
+  }
+  try {
+    const result = await crossSell().offers.list({ product_id: productId, visitor, placement });
+    return NextResponse.json({ data: result.data }, { headers: HEADERS });
+  } catch {
+    return NextResponse.json({ data: [] }, { headers: HEADERS });
+  }
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/components/CrossSellOffers.tsx 1`] = `
+"'use client';
+
+// Partner tekliflerini ürün sayfanızda gösterir. / Shows partner offers on your product page.
+// Kullanım / Usage: <CrossSellOffers productId={product.id} />
+// - Teklifleri /api/crossandsell/offers ucundan alır; teklif yoksa hiçbir şey çizmez.
+// - Kart ekranda görünür olunca \`impression_url\` bir kez çağrılır; tıklama \`click_url\`'e gider.
+// - Ziyaretçi kimliği localStorage'da rastgele üretilir (\`cs_visitor\`).
+// - Adreste \`cs_click\` varsa 7 günlük \`cs_click\` çerezine yazılır; siparişte reportOrder'a \`clickId\` olarak verin.
+// Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
+import { useEffect, useRef, useState } from 'react';
+import type { Offer } from 'crossandsell';
+
+const VISITOR_KEY = 'cs_visitor';
+const seen = new Set<string>();
+
+function randomId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : \`\${Date.now().toString(36)}\${Math.random().toString(36).slice(2)}\`;
+}
+
+function visitorId(): string {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (!id) {
+      id = randomId();
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+    return id;
+  } catch {
+    return randomId();
+  }
+}
+
+function keepClickId() {
+  const clickId = new URLSearchParams(window.location.search).get('cs_click');
+  if (!clickId) return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = \`cs_click=\${encodeURIComponent(clickId)}; Max-Age=\${7 * 24 * 60 * 60}; Path=/; SameSite=Lax\${secure}\`;
+}
+
+function formatPrice(price: number | null, currency: string | null): string {
+  if (price == null) return '';
+  try {
+    return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency ?? 'TRY' }).format(price);
+  } catch {
+    return \`\${price} \${currency ?? ''}\`.trim();
+  }
+}
+
+type Props = {
+  productId: string | number;
+  placement?: 'product_page' | 'cart_drawer' | 'cart_page' | 'checkout' | 'thank_you';
+  title?: string;
+};
+
+export default function CrossSellOffers({ productId, placement = 'product_page', title = 'Bunlar da ilginizi çekebilir' }: Props) {
+  const [offers, setOffers] = useState<Offer[]>([]);
+
+  useEffect(() => {
+    keepClickId();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({ product_id: String(productId), visitor: visitorId(), placement });
+    fetch(\`/api/crossandsell/offers?\${query}\`, { signal: controller.signal, cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : { data: [] }))
+      .then((body: { data?: Offer[] }) => setOffers(Array.isArray(body.data) ? body.data : []))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [productId, placement]);
+
+  if (offers.length === 0) return null;
+  return (
+    <section aria-label={title} style={{ margin: '32px 0' }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 12px' }}>{title}</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
+        {offers.map((offer) => (
+          <OfferCard key={offer.id} offer={offer} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OfferCard({ offer }: { offer: Offer }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || seen.has(offer.impression_url)) return undefined;
+    const send = () => {
+      if (seen.has(offer.impression_url)) return;
+      seen.add(offer.impression_url);
+      fetch(offer.impression_url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => undefined);
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      send();
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          send();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [offer.impression_url]);
+
+  return (
+    <a
+      ref={ref}
+      href={offer.click_url}
+      rel="sponsored noopener"
+      style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, border: '1px solid #e5e7eb', borderRadius: 12, color: 'inherit', textDecoration: 'none' }}
+    >
+      {offer.image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={offer.image_url} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 8 }} />
+      ) : null}
+      <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{offer.title}</span>
+      <span style={{ fontSize: 12, opacity: 0.7 }}>{offer.store_name}</span>
+      <span style={{ fontSize: 14, fontWeight: 700 }}>{formatPrice(offer.price, offer.currency)}</span>
+    </a>
+  );
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/client.ts 1`] = `
+"// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
+// Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
+import { CrossSell } from 'crossandsell';
+
+let client: CrossSell | undefined;
+
+/** İlk çağrıda oluşturulur; anahtar CROSSANDSELL_API_KEY ortam değişkeninden okunur. / Created on first use from CROSSANDSELL_API_KEY. */
+export function crossSell(): CrossSell {
+  if (!client) {
+    const apiKey = process.env.CROSSANDSELL_API_KEY;
+    if (!apiKey) throw new Error('CROSSANDSELL_API_KEY is not set');
+    client = new CrossSell({ apiKey });
+  }
+  return client;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/report-order.ts 1`] = `
+"// Ödeme tamamlanınca siparişi bildirir; satış, ziyaretçinin geldiği tıklamaya bağlanır.
+// Reports an order once it is paid; the sale is linked to the click the shopper came from.
+//
+// cs_click: Ziyaretçi bir partner teklifinden geldiğinde ürün sayfanızın adresinde \`?cs_click=…\` olur.
+// Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
+// ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
+// \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+//
+// cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
+// Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
+// and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
+// An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
+// Sending the same order again creates nothing new. Only TRY in Beta.
+import type { OrderInput } from 'crossandsell';
+import { crossSell } from './client';
+
+// TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.
+export interface PaidOrder {
+  id: string | number;
+  number?: string | null;
+  /** Sipariş zamanı: gelecekte olamaz, 8 günden eski olamaz. / Not in the future, not older than 8 days. */
+  createdAt: Date;
+  clickId?: string | null;
+  lines: Array<{
+    productId: string | number;
+    quantity: number;
+    /** Ödenen birim fiyat: indirim sonrası, vergi dahil, kargo hariç. / Paid unit price: after discount, tax included, shipping excluded. */
+    unitPrice: number;
+  }>;
+}
+
+export function clickIdFromCookie(cookieHeader: string | null | undefined): string | null {
+  const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+export async function reportOrder(order: PaidOrder) {
+  const input: OrderInput = {
+    id: String(order.id),
+    number: order.number ?? null,
+    createdAt: order.createdAt.toISOString(),
+    currency: 'TRY',
+    clickId: order.clickId ?? null,
+    lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
+  };
+  return crossSell().orders.create(input);
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/sync-products.ts 1`] = `
+"// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
+import type { ProductInput } from 'crossandsell';
+import { crossSell } from './client';
+
+// TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
+export interface StoreProduct {
+  id: string | number;
+  name: string;
+  slug: string;
+  image?: string | null;
+  price?: number | null;
+  discountedPrice?: number | null;
+  stock?: number | null;
+  categories?: string[];
+  brand?: string | null;
+  isActive?: boolean;
+}
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = 'https://ornek.com';
+
+export function toProductInput(product: StoreProduct): ProductInput {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: \`\${SITE_URL}/urun/\${product.slug}\`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+export async function syncProducts(products: StoreProduct[]) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > next-ts-src 1`] = `
+[
+  "src/crossandsell/client.ts",
+  "src/crossandsell/sync-products.ts",
+  "src/crossandsell/report-order.ts",
+  "src/app/api/crossandsell/offers/route.ts",
+  "src/components/CrossSellOffers.tsx",
+]
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > node-js > crossandsell/client.mjs 1`] = `
+"// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
+// Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
+import { CrossSell } from 'crossandsell';
+
+/** @type {CrossSell | undefined} */
+let client;
+
+/** İlk çağrıda oluşturulur; anahtar CROSSANDSELL_API_KEY ortam değişkeninden okunur. / Created on first use from CROSSANDSELL_API_KEY. */
+export function crossSell() {
+  if (!client) {
+    const apiKey = process.env.CROSSANDSELL_API_KEY;
+    if (!apiKey) throw new Error('CROSSANDSELL_API_KEY is not set');
+    client = new CrossSell({ apiKey });
+  }
+  return client;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > node-js > crossandsell/report-order.mjs 1`] = `
+"// Ödeme tamamlanınca siparişi bildirir; satış, ziyaretçinin geldiği tıklamaya bağlanır.
+// Reports an order once it is paid; the sale is linked to the click the shopper came from.
+//
+// cs_click: Ziyaretçi bir partner teklifinden geldiğinde ürün sayfanızın adresinde \`?cs_click=…\` olur.
+// Bu değeri ilk gelişte saklayın (CrossSellOffers bileşeni / teklif parçacığı bunu \`cs_click\` çerezine 7 gün yazar)
+// ve ödemede \`clickId\` olarak gönderin. Sunucuda çerezden okumak için \`clickIdFromCookie(cookieBaşlığı)\`.
+// \`clickId\` olmadan gelen sipariş kabul edilir ama satış sayılmaz; neden yanıttaki \`reason\` alanında.
+// Aynı sipariş yeniden gönderilirse yeni kayıt oluşmaz. Beta'da yalnız TRY.
+//
+// cs_click: When a shopper comes from a partner offer, your product page URL has \`?cs_click=…\`.
+// Keep it on arrival (the CrossSellOffers component / offers snippet stores it in a \`cs_click\` cookie for 7 days)
+// and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
+// An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
+// Sending the same order again creates nothing new. Only TRY in Beta.
+import { crossSell } from './client.mjs';
+
+/** @param {string | null | undefined} cookieHeader */
+export function clickIdFromCookie(cookieHeader) {
+  const match = /(?:^|;\\s*)cs_click=([^;]+)/.exec(cookieHeader ?? '');
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+/**
+ * TODO: Kendi sipariş modelinize göre eşleyin. / Map from your own order model.
+ * createdAt: gelecekte olamaz, 8 günden eski olamaz / not in the future, not older than 8 days.
+ * unitPrice: ödenen birim fiyat; indirim sonrası, vergi dahil, kargo hariç / paid unit price; after discount, tax included, shipping excluded.
+ * @param {{ id: string | number, number?: string | null, createdAt: Date, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
+ */
+export async function reportOrder(order) {
+  /** @type {import('crossandsell').OrderInput} */
+  const input = {
+    id: String(order.id),
+    number: order.number ?? null,
+    createdAt: order.createdAt.toISOString(),
+    currency: 'TRY',
+    clickId: order.clickId ?? null,
+    lines: order.lines.map((line) => ({ productId: String(line.productId), quantity: line.quantity, unitPrice: line.unitPrice })),
+  };
+  return crossSell().orders.create(input);
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > node-js > crossandsell/sync-products.mjs 1`] = `
+"// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
+// Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
+import { crossSell } from './client.mjs';
+
+// TODO: Mağazanızın adresi (https, kayıtlı alan adınız). / Your store address (https, your registered domain).
+const SITE_URL = 'https://ornek.com';
+
+/**
+ * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
+ * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
+ * @returns {import('crossandsell').ProductInput}
+ */
+export function toProductInput(product) {
+  return {
+    id: String(product.id), // zorunlu, en fazla 128 karakter / required, max 128 chars
+    title: product.name, // zorunlu, en fazla 300 / required, max 300
+    url: \`\${SITE_URL}/urun/\${product.slug}\`, // TODO: zorunlu; https, alan adınızda, ana sayfa değil / required; https, on your domain, not the home page
+    imageUrl: product.image ?? null, // https
+    price: product.price ?? null,
+    salePrice: product.discountedPrice ?? null,
+    currency: 'TRY',
+    stock: product.stock ?? null,
+    categories: product.categories?.slice(0, 10) ?? null, // en fazla 10 / max 10
+    brand: product.brand ?? null,
+    active: product.isActive ?? true,
+  };
+}
+
+/** @param {Parameters<typeof toProductInput>[0][]} products */
+export async function syncProducts(products) {
+  const results = [];
+  for (let start = 0; start < products.length; start += 500) {
+    results.push(await crossSell().products.upsert(products.slice(start, start + 500).map(toProductInput)));
+  }
+  return results;
+}
+"
+`;
+
+exports[`oluşan dosyalar (anlık görüntü) > node-js 1`] = `
+[
+  "crossandsell/client.mjs",
+  "crossandsell/sync-products.mjs",
+  "crossandsell/report-order.mjs",
+]
+`;

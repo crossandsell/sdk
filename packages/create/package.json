@@ -1,0 +1,35 @@
+{
+  "name": "create-crossandsell",
+  "version": "0.1.0",
+  "description": "Set up the Cross&Sell Store API in an existing Node.js project: npm create crossandsell@latest",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "github:bugraceeylan/crossandsell-sdk",
+    "directory": "packages/create"
+  },
+  "keywords": ["crossandsell", "cross-sell", "ecommerce", "create"],
+  "type": "module",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "bin": {
+    "create-crossandsell": "./dist/index.js"
+  },
+  "files": ["dist", "templates", "README.md"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --target node18 --clean",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "crossandsell": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.6"
+  }
+}

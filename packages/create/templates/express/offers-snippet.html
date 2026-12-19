@@ -1,0 +1,95 @@
+<!--
+  Cross&Sell partner teklifleri: ürün sayfanızın şablonuna yapıştırın, data-product-id'yi ürün kimliğinizle doldurun.
+  Cross&Sell partner offers: paste into your product page template and set data-product-id to your product id.
+  - Teklifleri /crossandsell/offers ucundan alır (crossandsell/router); teklif yoksa hiçbir şey göstermez.
+  - Kart ekranda görünür olunca impression_url bir kez çağrılır; tıklama click_url'e gider.
+  - Ziyaretçi kimliği localStorage'da (cs_visitor); adreste cs_click varsa 7 günlük cs_click çerezine yazılır.
+  Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
+-->
+<section class="crossandsell-offers" data-product-id="PRODUCT_ID" data-placement="product_page" hidden>
+  <h2 class="crossandsell-offers__title">{{OFFERS_TITLE}}</h2>
+  <div class="crossandsell-offers__grid"></div>
+</section>
+<style>
+  .crossandsell-offers { margin: 32px 0; }
+  .crossandsell-offers__title { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+  .crossandsell-offers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .crossandsell-offers__card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px; color: inherit; text-decoration: none; }
+  .crossandsell-offers__card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; }
+  .crossandsell-offers__name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .crossandsell-offers__store { font-size: 12px; opacity: .7; }
+  .crossandsell-offers__price { font-size: 14px; font-weight: 700; }
+</style>
+<script>
+  (function () {
+    var root = document.querySelector('.crossandsell-offers');
+    if (!root) return;
+    var grid = root.querySelector('.crossandsell-offers__grid');
+
+    function randomId() {
+      return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+    function visitorId() {
+      try {
+        var id = localStorage.getItem('cs_visitor');
+        if (!id) { id = randomId(); localStorage.setItem('cs_visitor', id); }
+        return id;
+      } catch (e) { return randomId(); }
+    }
+    var clickId = new URLSearchParams(location.search).get('cs_click');
+    if (clickId) {
+      document.cookie = 'cs_click=' + encodeURIComponent(clickId) + '; Max-Age=' + 7 * 24 * 60 * 60 + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+    function price(value, currency) {
+      if (value == null) return '';
+      try { return new Intl.NumberFormat('{{LOCALE}}', { style: 'currency', currency: currency || 'TRY' }).format(value); }
+      catch (e) { return value + ' ' + (currency || ''); }
+    }
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+    function impression(card, url) {
+      var sent = false;
+      function send() {
+        if (sent) return;
+        sent = true;
+        fetch(url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(function () {});
+      }
+      if (!('IntersectionObserver' in window)) return send();
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) { send(); observer.disconnect(); }
+      }, { threshold: 0.5 });
+      observer.observe(card);
+    }
+
+    var query = new URLSearchParams({ product_id: root.dataset.productId, visitor: visitorId(), placement: root.dataset.placement || 'product_page' });
+    fetch('/crossandsell/offers?' + query, { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : { data: [] }; })
+      .then(function (body) {
+        var offers = Array.isArray(body.data) ? body.data : [];
+        if (!offers.length) return;
+        offers.forEach(function (offer) {
+          var card = el('a', 'crossandsell-offers__card');
+          card.href = offer.click_url;
+          card.rel = 'sponsored noopener';
+          if (offer.image_url) {
+            var img = el('img');
+            img.src = offer.image_url;
+            img.alt = '';
+            img.loading = 'lazy';
+            card.appendChild(img);
+          }
+          card.appendChild(el('span', 'crossandsell-offers__name', offer.title));
+          card.appendChild(el('span', 'crossandsell-offers__store', offer.store_name));
+          card.appendChild(el('span', 'crossandsell-offers__price', price(offer.price, offer.currency)));
+          grid.appendChild(card);
+          impression(card, offer.impression_url);
+        });
+        root.hidden = false;
+      })
+      .catch(function () {});
+  })();
+</script>
