@@ -41,5 +41,5 @@ jobs:
           ls -l dist-npm
       - name: Publish
         run: |
-          npm publish dist-npm/crossandsell-sdk-*.tgz --access public
-          npm publish dist-npm/crossandsell-create-app-*.tgz --access public
+          npm publish ./dist-npm/crossandsell-sdk-*.tgz --access public
+          npm publish ./dist-npm/crossandsell-create-app-*.tgz --access public
