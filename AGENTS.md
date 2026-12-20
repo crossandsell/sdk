@@ -19,6 +19,7 @@ Run `pnpm install`, `pnpm -r build`, `pnpm typecheck` and `pnpm test` from the r
 - Keep READMEs and CLI output in Turkish and English. The CLI uses Turkish when `LANG` starts with `tr` and English otherwise.
 - Don't call the product 'AI'-powered or name hosting or model providers in user-facing text.
 - Treat `openapi/store-v1.json` as the source of truth for request and response fields. Refresh it from the upstream project with `pnpm openapi:sync`. Keep the schema copy and generated types in sync.
+- Update the runnable examples in `examples/` when adding a Store API endpoint.
 - After each npm release, add a note to the Cross&Sell release notes page (crossandsell.com/surum-notlari) with the same content as the `CHANGELOG.md` entry.
 
 ## Public SDK contract

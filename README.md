@@ -108,6 +108,10 @@ npx @crossandsell/sdk check
 
 Upload `crossandsell.tgz` under **Add-ons → Manage add-ons**, paste your store key, verify your domain and send your products. [Add-on guide →](cs-cart)
 
+### Runnable examples
+
+The [Examples](examples/) cover the Node.js SDK and direct REST calls in cURL, Python, PHP, Go, Java, C#, Ruby and Dart.
+
 ## Good to know
 
 | | |
@@ -144,6 +148,7 @@ Add Cross&Sell to this project with the `@crossandsell/sdk` npm package (docs: h
 │   ├── sdk/          @crossandsell/sdk · client + check CLI
 │   └── create/       @crossandsell/create-app · setup wizard + templates
 ├── cs-cart/          CS-Cart / Multi-Vendor add-on (PHP)
+├── examples/         runnable SDK and REST API examples
 ├── openapi/          store-v1.json · single source for types (pnpm openapi:sync)
 ├── docs/assets/      README graphics
 └── AGENTS.md         rules for contributors and coding agents
@@ -188,6 +193,8 @@ npm create @crossandsell/app@latest   # sihirbaz
 npm install @crossandsell/sdk        # ya da yalnız istemci
 npx @crossandsell/sdk check          # kurulumu denetle
 ```
+
+Node.js SDK ve REST API için [çalışan örnekler](examples/) bölümüne bakın.
 
 ### Bilmeniz gerekenler
 

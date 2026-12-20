@@ -22,3 +22,11 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+
+  examples:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --check examples/node-sdk/index.mjs
+      - run: python3 -m py_compile examples/python/main.py
+      - run: php -l examples/php/main.php

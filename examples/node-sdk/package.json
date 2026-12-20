@@ -1,0 +1,8 @@
+{
+  "name": "crossandsell-node-sdk-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18.18" },
+  "scripts": { "start": "node index.mjs" },
+  "dependencies": { "@crossandsell/sdk": "^0.1.2" }
+}
