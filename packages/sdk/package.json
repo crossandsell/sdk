@@ -13,15 +13,14 @@
   },
   "keywords": ["crossandsell", "cross-sell", "ecommerce", "partner-offers", "store-api", "sdk"],
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "type": "module",
   "engines": {
     "node": ">=18.18"
   },
   "bin": {
-    "crossandsell": "./dist/cli.js"
+    "crossandsell": "dist/cli.js"
   },
   "exports": {
     ".": {
