@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" role="img" aria-label="npm create crossandsell setup wizard">
+  <rect width="880" height="520" rx="16" fill="#0B1220"/>
+  <rect x=".5" y=".5" width="879" height="519" rx="15.5" fill="none" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <path d="M16 0h848a16 16 0 0 1 16 16v26H0V16A16 16 0 0 1 16 0z" fill="#0E1729"/>
+  <circle cx="24" cy="21" r="6" fill="#FF5F57"/><circle cx="44" cy="21" r="6" fill="#FEBC2E"/><circle cx="64" cy="21" r="6" fill="#28C840"/>
+  <text x="440" y="26" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#93A0B4" text-anchor="middle">~/my-store</text>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15.5">
+    <text x="28" y="80"><tspan fill="#22B58C">$</tspan><tspan fill="#E8EDF5"> npm create crossandsell@latest</tspan></text>
+    <text x="28" y="118" fill="#5B6B82">┌</text>    <rect x="50" y="103" width="176" height="22" rx="3" fill="#4C9BFF"/><text x="58" y="119" fill="#070B12" font-weight="700">Cross&amp;Sell setup</text>
+    <text x="28" y="146" fill="#5B6B82">│</text>
+    <text x="28" y="172"><tspan fill="#4C9BFF">●</tspan><tspan fill="#C4CEDC">  Detected: Next.js (App Router), pnpm, TypeScript</tspan></text>
+    <text x="28" y="198" fill="#5B6B82">│</text>
+    <text x="28" y="224"><tspan fill="#22B58C">◇</tspan><tspan fill="#E8EDF5">  API key (cs_store_…)</tspan></text>
+    <text x="28" y="250"><tspan fill="#5B6B82">│</tspan><tspan fill="#93A0B4">  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪</tspan></text>
+    <text x="28" y="276" fill="#5B6B82">│</text>
+    <text x="28" y="302"><tspan fill="#22B58C">◆</tspan><tspan fill="#E8EDF5">  Connected: Demo Store (Test mode)</tspan></text>
+    <text x="28" y="328" fill="#5B6B82">│</text>
+    <text x="28" y="354"><tspan fill="#22B58C">◇</tspan><tspan fill="#E8EDF5">  Files</tspan></text>
+    <text x="28" y="378"><tspan fill="#5B6B82">│</tspan><tspan fill="#7EE2C2">  + </tspan><tspan fill="#C4CEDC">src/crossandsell/client.ts</tspan></text>
+    <text x="28" y="400"><tspan fill="#5B6B82">│</tspan><tspan fill="#7EE2C2">  + </tspan><tspan fill="#C4CEDC">src/app/api/crossandsell/offers/route.ts</tspan></text>
+    <text x="28" y="422"><tspan fill="#5B6B82">│</tspan><tspan fill="#7EE2C2">  + </tspan><tspan fill="#C4CEDC">src/components/CrossSellOffers.tsx</tspan></text>
+    <text x="28" y="444"><tspan fill="#5B6B82">│</tspan><tspan fill="#FEBC2E">  ~ </tspan><tspan fill="#C4CEDC">.env.local</tspan><tspan fill="#5B6B82">  CROSSANDSELL_API_KEY</tspan></text>
+    <text x="28" y="470" fill="#5B6B82">│</text>
+    <text x="28" y="496"><tspan fill="#5B6B82">└</tspan><tspan fill="#E8EDF5">  All set.</tspan><tspan fill="#93A0B4">  Next: npx crossandsell check</tspan></text>
+  </g>
+</svg>

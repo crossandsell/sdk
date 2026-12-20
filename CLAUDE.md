@@ -1,11 +1,12 @@
 # Cross&Sell SDK: ortak kurallar (Codex ve Claude için)
 
-Bu repo **açık kaynak** olacak ve Buğra'nın GitHub'ında (`bugraceeylan/sellcross-sdk`) yayınlanacak. Cross&Sell Mağaza API'sine (`https://api.crossandsell.com/v1`) bağlanan iki npm paketi var:
+Bu repo **açık kaynak** ve GitHub'da: [`bugraceeylan/sellcross-sdk`](https://github.com/bugraceeylan/sellcross-sdk). Cross&Sell Mağaza API'sine (`https://api.crossandsell.com/v1`) bağlanan iki npm paketi ve bir CS-Cart eklentisi var. Tanıtım ve hızlı başlangıç: [`README.md`](README.md).
 
 | Klasör | npm adı | Ne işe yarar |
 |---|---|---|
 | `packages/sdk` | `crossandsell` | İstemci kütüphanesi: geliştirici kendi kodunda `new CrossSell({ apiKey })` der, 10 API ucunu tipli fonksiyonlarla çağırır. Ayrıca `npx crossandsell check` komutu. |
 | `packages/create` | `create-crossandsell` | Kurulum sihirbazı: `npm create crossandsell@latest` ile çalışır, soruları sorar, projeye hazır dosyaları yazar, `crossandsell` paketini kurar. |
+| `cs-cart` | — | CS-Cart / Multi-Vendor 4.18.1+ eklentisi (PHP 7.4–8.3): ürün eşitleme, teklif bloğu, sipariş ve iade bildirimi. Paket `./build.sh` ile `crossandsell.tgz`. |
 
 API tanımı: `openapi/store-v1.json` (tek kaynak; ana projeden `pnpm openapi:sync` ile kopyalanır, elle düzenlenmez).
 
@@ -54,3 +55,13 @@ class CrossSellError extends Error { status: number; type: string; code?: string
 
 ## Bitti sayılması (her paket)
 `pnpm --filter <paket> build`, `test`, `typecheck` geçer; README TR + EN; raporda değişen dosyalar ve doğrulanmayanlar.
+
+## Bu SDK'yı bir mağazaya kurarken (entegrasyon kuralları)
+Bir mağazanın kendi kodunda Cross&Sell kuruyorsan (README'deki "Building with a coding agent" brief'i):
+- Anahtar yalnız sunucuda: `CROSSANDSELL_API_KEY` ortam değişkeni. Tarayıcıya gönderilmez, yazdırılmaz.
+- Ürünler `products.upsert` (https, mağazanın alan adında), teklif açma `selection.set`.
+- Teklifler sunucu ucundan: `offers.list({ product_id, visitor })`; `visitor` kalıcı, anonim kimlik; yanıt `no-store`, hata ya da zaman aşımında blok gizlenir.
+- Kart görünür olunca `impression_url` bir kez çağrılır; tıklama `click_url`'e gider.
+- Adresteki `cs_click` 7 günlük birinci taraf çerezine yazılır; ödenen siparişte `orders.create` ile `clickId` olarak gider. Satır fiyatı: indirim sonrası, vergi dahil, kargo hariç. Para birimi TRY ya da TCMB kuru olan bir kod.
+- Tam iade / iptalde `orders.refund`. Siparişte kişisel veri (ad, e-posta, telefon, adres, ödeme) gönderilmez.
+- Bitince `npx crossandsell check`.
