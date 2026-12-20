@@ -27,7 +27,7 @@ describe('algılama', () => {
   });
 
   it('TypeScript, src düzeni ve var olan bağımlılık', () => {
-    const next = detectProject(project({ 'package.json': { dependencies: { next: '15', crossandsell: '^0.1.0' } }, 'tsconfig.json': '{}', 'src/app/page.tsx': '' }), {});
+    const next = detectProject(project({ 'package.json': { dependencies: { next: '15', '@crossandsell/sdk': '^0.1.0' } }, 'tsconfig.json': '{}', 'src/app/page.tsx': '' }), {});
     expect(next).toMatchObject({ framework: 'next', typescript: true, srcDir: true, hasCrossSellDependency: true });
     const nextRoot = detectProject(project({ 'package.json': { dependencies: { next: '15' } }, 'app/page.jsx': '', 'src/lib/x.js': '' }), {});
     expect(nextRoot).toMatchObject({ typescript: false, srcDir: false, hasCrossSellDependency: false });
@@ -45,10 +45,10 @@ describe('algılama', () => {
   });
 
   it('kurulum komutu', () => {
-    expect(installCommand('npm')).toEqual(['npm', ['install', 'crossandsell']]);
-    expect(installCommand('pnpm')).toEqual(['pnpm', ['add', 'crossandsell']]);
-    expect(installCommand('yarn')).toEqual(['yarn', ['add', 'crossandsell']]);
-    expect(installCommand('bun')).toEqual(['bun', ['add', 'crossandsell']]);
+    expect(installCommand('npm')).toEqual(['npm', ['install', '@crossandsell/sdk']]);
+    expect(installCommand('pnpm')).toEqual(['pnpm', ['add', '@crossandsell/sdk']]);
+    expect(installCommand('yarn')).toEqual(['yarn', ['add', '@crossandsell/sdk']]);
+    expect(installCommand('bun')).toEqual(['bun', ['add', '@crossandsell/sdk']]);
   });
 });
 

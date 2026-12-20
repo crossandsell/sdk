@@ -1,12 +1,12 @@
-# create-crossandsell
+# @crossandsell/create-app
 
 **Türkçe** · [English](#english)
 
 Var olan Node.js projenize [Cross&Sell Mağaza API'sini](https://crossandsell.com/developer-docs) birkaç soruda kurar.
 
 ```bash
-npm create crossandsell@latest
-# pnpm create crossandsell · yarn create crossandsell · bun create crossandsell
+npm create @crossandsell/app@latest
+# pnpm create @crossandsell/app · yarn create @crossandsell/app · bun create @crossandsell/app
 ```
 
 Projenizin kök klasöründe (package.json'un olduğu yerde) çalıştırın.
@@ -18,7 +18,7 @@ Projenizin kök klasöründe (package.json'un olduğu yerde) çalıştırın.
 3. **Anahtarı denetler:** mağaza adını ve modu (Test / Canlı) gösterir. Anahtar hiçbir çıktıda yazdırılmaz.
 4. **Ortam dosyasına yazar:** Next.js'te `.env.local`, diğerlerinde `.env` → `CROSSANDSELL_API_KEY=…`. Değişken zaten varsa sorar; dosya `.gitignore`'da değilse ekler.
 5. **Dosyaları oluşturur** (TypeScript projesinde `.ts`/`.tsx`, değilse `.js`/`.jsx` (Next.js) ya da `.mjs`). Var olan bir dosyanın üzerine sormadan yazmaz.
-6. **`crossandsell` paketini kurar** (onay sorar).
+6. **`@crossandsell/sdk` paketini kurar** (onay sorar).
 7. **Sıradaki adımları** gösterir.
 
 ## Oluşan dosyalar
@@ -39,14 +39,14 @@ Projenizin kök klasöründe (package.json'un olduğu yerde) çalıştırın.
 ## Seçenekler
 
 ```bash
-npm create crossandsell@latest -- --yes --framework express --no-install
+npm create @crossandsell/app@latest -- --yes --framework express --no-install
 ```
 
 | Seçenek | Anlamı |
 |---|---|
 | `--yes` | Soru sormaz; anahtarı `CROSSANDSELL_API_KEY` ortam değişkeninden alır; var olan dosyaların üzerine yazmaz |
 | `--framework next\|express\|node` | Algılanan proje türünü geçersiz kılar |
-| `--no-install` | `crossandsell` paketini kurmaz |
+| `--no-install` | `@crossandsell/sdk` paketini kurmaz |
 | `--dry-run` | Hiçbir şey yazmaz; yapılacakları listeler |
 | `--help` | Yardım |
 
@@ -57,7 +57,7 @@ Dil `LANG` ortam değişkenine göre seçilir (`tr…` ise Türkçe, değilse İ
 1. Ürünlerinizi gönderin: `syncProducts(urunler)`.
 2. Panelde ürün seçin ya da `crossSell().selection.set({ selected_ids, offer_ids })`.
 3. Ürün sayfasına teklifleri koyun: `<CrossSellOffers productId={urun.id} />` (Express'te `offers-snippet.html`).
-4. Kurulumu denetleyin: `npx crossandsell check`.
+4. Kurulumu denetleyin: `npx @crossandsell/sdk check`.
 
 Express ve düz Node `.env` dosyasını kendiliğinden okumaz: `node --env-file=.env` (Node 20.6+) ya da `dotenv` kullanın.
 
@@ -70,8 +70,8 @@ Belgeler: https://crossandsell.com/developer-docs · Lisans: MIT
 Sets up the [Cross&Sell Store API](https://crossandsell.com/developer-docs) in your existing Node.js project in a few questions.
 
 ```bash
-npm create crossandsell@latest
-# pnpm create crossandsell · yarn create crossandsell · bun create crossandsell
+npm create @crossandsell/app@latest
+# pnpm create @crossandsell/app · yarn create @crossandsell/app · bun create @crossandsell/app
 ```
 
 Run it in your project root (where package.json is).
@@ -83,7 +83,7 @@ Run it in your project root (where package.json is).
 3. **Checks the key** and shows your store name and mode (Test / Live). The key is never printed.
 4. **Writes your env file:** `.env.local` for Next.js, `.env` otherwise → `CROSSANDSELL_API_KEY=…`. Asks if the variable already exists; adds the file to `.gitignore` if it is not covered.
 5. **Creates files** (`.ts`/`.tsx` in TypeScript projects, otherwise `.js`/`.jsx` (Next.js) or `.mjs`). Never overwrites an existing file without asking.
-6. **Installs the `crossandsell` package** (asks first).
+6. **Installs the `@crossandsell/sdk` package** (asks first).
 7. **Shows the next steps.**
 
 ### Files
@@ -104,14 +104,14 @@ If a `src/` folder exists, code goes there. The offers component and snippet sto
 ### Options
 
 ```bash
-npm create crossandsell@latest -- --yes --framework express --no-install
+npm create @crossandsell/app@latest -- --yes --framework express --no-install
 ```
 
 | Option | Meaning |
 |---|---|
 | `--yes` | No questions; reads the key from `CROSSANDSELL_API_KEY`; never overwrites existing files |
 | `--framework next\|express\|node` | Overrides the detected project type |
-| `--no-install` | Does not install the `crossandsell` package |
+| `--no-install` | Does not install the `@crossandsell/sdk` package |
 | `--dry-run` | Writes nothing; lists the planned changes |
 | `--help` | Help |
 
@@ -122,7 +122,7 @@ The language follows `LANG` (Turkish for `tr…`, English otherwise).
 1. Send your products: `syncProducts(products)`.
 2. Select products in the panel or call `crossSell().selection.set({ selected_ids, offer_ids })`.
 3. Show offers on your product page: `<CrossSellOffers productId={product.id} />` (`offers-snippet.html` for Express).
-4. Check your setup: `npx crossandsell check`.
+4. Check your setup: `npx @crossandsell/sdk check`.
 
 Express and plain Node do not read `.env` on their own: use `node --env-file=.env` (Node 20.6+) or `dotenv`.
 

@@ -1,22 +1,29 @@
 {
-  "name": "create-crossandsell",
+  "name": "@crossandsell/create-app",
   "version": "0.1.0",
-  "description": "Set up the Cross&Sell Store API in an existing Node.js project: npm create crossandsell@latest",
+  "description": "Setup wizard for integrating the Cross&Sell Store API into existing Node.js projects.",
+  "author": "Cross&Sell <info@crossandsell.com>",
   "license": "MIT",
+  "homepage": "https://github.com/crossandsell/sdk/tree/main/packages/create#readme",
+  "bugs": "https://github.com/crossandsell/sdk/issues",
   "repository": {
     "type": "git",
-    "url": "github:bugraceeylan/sellcross-sdk",
+    "url": "git+https://github.com/crossandsell/sdk.git",
     "directory": "packages/create"
   },
-  "keywords": ["crossandsell", "cross-sell", "ecommerce", "create"],
+  "keywords": ["crossandsell", "cross-sell", "ecommerce", "partner-offers", "store-api", "create"],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "type": "module",
   "engines": {
     "node": ">=18.18"
   },
   "bin": {
-    "create-crossandsell": "./dist/index.js"
+    "create-app": "./dist/index.js"
   },
-  "files": ["dist", "templates", "README.md"],
+  "files": ["dist", "templates", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "build": "tsup src/index.ts --format esm --target node18 --clean",
     "test": "vitest run",
@@ -24,7 +31,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^0.11.0",
-    "crossandsell": "workspace:^"
+    "@crossandsell/sdk": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",

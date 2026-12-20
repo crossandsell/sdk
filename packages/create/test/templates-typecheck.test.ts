@@ -8,11 +8,11 @@ import type { Framework } from '../src/detect.js';
 import { planFiles } from '../src/plan.js';
 
 /*
- * Üretilen dosyalar gerçek `crossandsell` tiplerine karşı derlenir (Next.js, React, Express için küçük taslaklarla).
+ * Üretilen dosyalar gerçek `@crossandsell/sdk` tiplerine karşı derlenir (Next.js, React, Express için küçük taslaklarla).
  * SDK henüz derlenmediyse (dist yok) atlanır; CI önce build çalıştırır.
  */
 const pkgDir = fileURLToPath(new URL('..', import.meta.url));
-const sdkTypes = join(pkgDir, 'node_modules/crossandsell/dist/index.d.ts');
+const sdkTypes = join(pkgDir, 'node_modules/@crossandsell/sdk/dist/index.d.ts');
 const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
 
 const NODE_CASES: Array<[string, Framework, boolean]> = [['express-ts', 'express', true], ['express-js', 'express', false], ['node-ts', 'node', true], ['node-js', 'node', false]];

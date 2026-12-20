@@ -10,7 +10,7 @@ const STORE_CURRENCY = 'TRY';
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
  * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
- * @returns {import('crossandsell').ProductInput}
+ * @returns {import('@crossandsell/sdk').ProductInput}
  */
 export function toProductInput(product) {
   return {

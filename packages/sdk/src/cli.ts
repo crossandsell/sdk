@@ -10,7 +10,7 @@ const verificationPath = '/.well-known/crossandsell-verification.txt';
 
 const messages = {
   tr: {
-    usage: 'Kullanım: npx crossandsell check',
+    usage: 'Kullanım: npx @crossandsell/sdk check',
     missingKey: 'CROSSANDSELL_API_KEY değerini ortam değişkeninde veya .env dosyasında ayarlayın.',
     badKey: 'CROSSANDSELL_API_KEY geçersiz. Paneldeki mağaza anahtarını kontrol edin.',
     readError: '.env dosyası okunamadı.',
@@ -31,7 +31,7 @@ const messages = {
       : `Paneldeki doğrulama kodunu alan adınızda ${verificationPath} dosyasına koyun.`,
   },
   en: {
-    usage: 'Usage: npx crossandsell check',
+    usage: 'Usage: npx @crossandsell/sdk check',
     missingKey: 'Set CROSSANDSELL_API_KEY in your environment or .env file.',
     badKey: 'CROSSANDSELL_API_KEY is invalid. Check the store key in your dashboard.',
     readError: 'Could not read the .env file.',

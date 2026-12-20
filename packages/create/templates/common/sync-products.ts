@@ -1,6 +1,6 @@
 // Ürünlerinizi Cross&Sell'e gönderir. Aynı `id` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
 // Sends your products to Cross&Sell. The same `id` updates the product; at most 500 products per request.
-import type { ProductInput } from 'crossandsell';
+import type { ProductInput } from '@crossandsell/sdk';
 import { crossSell } from './client{{IMPORT_EXT}}';
 
 // TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.

@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an improvement to the SDK, setup wizard, or CS-Cart add-on.
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Which component are you using and what are you trying to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Describe the behavior you would like to see.
+    validations:
+      required: true

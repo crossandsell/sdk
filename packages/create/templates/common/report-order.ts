@@ -12,7 +12,7 @@
 // and send it as `clickId` with the paid order. To read it from the cookie on the server: `clickIdFromCookie(cookieHeader)`.
 // An order without `clickId` is accepted but not credited; the response `reason` says why.
 // Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
-import type { OrderInput } from 'crossandsell';
+import type { OrderInput } from '@crossandsell/sdk';
 import { crossSell } from './client{{IMPORT_EXT}}';
 
 // TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.

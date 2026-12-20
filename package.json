@@ -7,6 +7,6 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "openapi:sync": "cp ../css_part2/public/openapi/store-v1.json openapi/store-v1.json && pnpm --filter crossandsell gen"
+    "openapi:sync": "cp ../css_part2/public/openapi/store-v1.json openapi/store-v1.json && pnpm --filter @crossandsell/sdk gen"
   }
 }

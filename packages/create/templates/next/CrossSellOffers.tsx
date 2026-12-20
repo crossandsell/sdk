@@ -8,7 +8,7 @@
 // - Adreste `cs_click` varsa 7 günlük `cs_click` çerezine yazılır; siparişte reportOrder'a `clickId` olarak verin.
 // Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
 import { useEffect, useRef, useState } from 'react';
-import type { Offer } from 'crossandsell';
+import type { Offer } from '@crossandsell/sdk';
 
 const VISITOR_KEY = 'cs_visitor';
 const seen = new Set<string>();

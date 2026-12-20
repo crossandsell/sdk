@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/crossandsell/sdk/blob/main/SECURITY.md
+    about: Use a private reporting channel for security issues.
+  - name: Developer documentation
+    url: https://app.crossandsell.com/developer-docs
+    about: Browse Store API documentation and integration guides.

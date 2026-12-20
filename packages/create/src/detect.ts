@@ -64,10 +64,10 @@ export function detectProject(cwd: string, env: NodeJS.ProcessEnv): Project {
     packageManager: detectPackageManager(cwd, env),
     typescript: existsSync(join(cwd, 'tsconfig.json')),
     srcDir,
-    hasCrossSellDependency: Boolean(pkg.dependencies?.crossandsell ?? pkg.devDependencies?.crossandsell),
+    hasCrossSellDependency: Boolean(pkg.dependencies?.['@crossandsell/sdk'] ?? pkg.devDependencies?.['@crossandsell/sdk']),
   };
 }
 
 export function installCommand(pm: PackageManager): [string, string[]] {
-  return pm === 'npm' ? ['npm', ['install', 'crossandsell']] : [pm, ['add', 'crossandsell']];
+  return pm === 'npm' ? ['npm', ['install', '@crossandsell/sdk']] : [pm, ['add', '@crossandsell/sdk']];
 }

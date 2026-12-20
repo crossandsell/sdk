@@ -1,67 +1,63 @@
-# Cross&Sell SDK: ortak kurallar (Codex ve Claude için)
+# Cross&Sell SDK contribution guide
 
-Bu repo **açık kaynak** ve GitHub'da: [`bugraceeylan/sellcross-sdk`](https://github.com/bugraceeylan/sellcross-sdk). Cross&Sell Mağaza API'sine (`https://api.crossandsell.com/v1`) bağlanan iki npm paketi ve bir CS-Cart eklentisi var. Tanıtım ve hızlı başlangıç: [`README.md`](README.md).
+This open-source repository connects stores to the Cross&Sell Store API at `https://api.crossandsell.com/v1`. See the [README](README.md) for a quick start and [CONTRIBUTING.md](CONTRIBUTING.md) for the pull request and release process.
 
-| Klasör | npm adı | Ne işe yarar |
+| Directory | Package | Purpose |
 |---|---|---|
-| `packages/sdk` | `crossandsell` | İstemci kütüphanesi: geliştirici kendi kodunda `new CrossSell({ apiKey })` der, 10 API ucunu tipli fonksiyonlarla çağırır. Ayrıca `npx crossandsell check` komutu. |
-| `packages/create` | `create-crossandsell` | Kurulum sihirbazı: `npm create crossandsell@latest` ile çalışır, soruları sorar, projeye hazır dosyaları yazar, `crossandsell` paketini kurar. |
-| `cs-cart` | — | CS-Cart / Multi-Vendor 4.18.1+ eklentisi (PHP 7.4–8.3): ürün eşitleme, teklif bloğu, sipariş ve iade bildirimi. Paket `./build.sh` ile `crossandsell.tgz`. |
+| `packages/sdk` | `@crossandsell/sdk` | Typed Store API client and the `npx @crossandsell/sdk check` command |
+| `packages/create` | `@crossandsell/create-app` | Setup wizard invoked with `npm create @crossandsell/app@latest`. Detects the framework, writes integration files and installs the SDK. |
+| `cs-cart` | — | Add-on for CS-Cart and Multi-Vendor 4.18.1+ on PHP 7.4–8.3. Run `./build.sh` in this directory to produce `crossandsell.tgz`. |
 
-API tanımı: `openapi/store-v1.json` (tek kaynak; ana projeden `pnpm openapi:sync` ile kopyalanır, elle düzenlenmez).
+## Development checks
 
-## Çalışma kuralları
-- Önce `~/.claude/skills/bugra-style/SKILL.md` (Codex: `~/.codex/skills/bugra-style`) oku ve uygula. Kısa, Türkçe rapor; önce sonuç.
-- **Yalnız sana verilen paket klasöründe** çalış. Kök dosyalarına (`package.json`, `pnpm-workspace.yaml`, `.github/`, `AGENTS.md`) ve diğer pakete dokunma; gerekirse raporunda yaz, planlayan (Claude, /beyin-kontrol oturumu) ekler. İstisna: brief'in açıkça verdiği dosyalar.
-- **Commit atma, push yapma, npm'e yayınlama.** Planlayan kontrol edip commit'ler; push ve yayın Buğra'da.
-- **Commit mesajına `Co-Authored-By` satırı eklenmez** (Buğra'nın kararı, yalnız bu repo). Yazar yalnız Buğra görünür.
-- Sır yok: API anahtarı koda, teste, loga, README örneğine gerçek değerle girmez. Örnekte `cs_store_test_xxx`. Anahtar hiçbir çıktıda yazdırılmaz (hata mesajı dahil).
-- Gerçek API'ye istek atan test yok; testler sahte `fetch` ile.
-- Bağımlılık az: `crossandsell` çalışma zamanında **sıfır bağımlılık** (Node 18.18+ yerleşik `fetch`). `create-crossandsell` en fazla `@clack/prompts` ve `picocolors`.
-- TypeScript strict, ESM + CJS çift çıktı (`tsup`), `exports` alanı doğru, `types` var. Test `vitest`.
-- Metinler (README, CLI çıktısı) Türkçe ve İngilizce. CLI dili `LANG`'a göre (tr ise Türkçe, değilse İngilizce).
-- "AI" / "yapay zekâ" yazma; sağlayıcı adı (OpenAI, Neon, Vercel) yazma.
+Run `pnpm install`, `pnpm -r build`, `pnpm typecheck` and `pnpm test` from the root. For a single package, use `pnpm --filter <package> <script>`. Build the SDK before testing the wizard's generated templates. See the [add-on guide](cs-cart/README.md#tests--testler) for CS-Cart tests.
 
-## Ortak sözleşme: `crossandsell` paketinin herkese açık yüzü
-İki ajan bu arayüze göre paralel çalışır. Değiştirmek gerekirse önce planlayana yaz.
+- Use fake `fetch` in unit tests and keep tests offline from the real Store API.
+- Keep API keys out of source, examples, tests, logs and error messages. Use `cs_store_test_xxx` in examples.
+- Keep the SDK at zero runtime dependencies and use Node.js 18.18+ built-in `fetch`. Keep the wizard's dependencies limited to the SDK and prompt or color helpers (`@clack/prompts`, `picocolors`).
+- Use strict TypeScript in both packages. Keep the SDK's ESM and CommonJS outputs, export maps and type declarations in sync. Use Vitest for npm package tests.
+- Keep READMEs and CLI output in Turkish and English. The CLI uses Turkish when `LANG` starts with `tr` and English otherwise.
+- Don't call the product 'AI'-powered or name hosting or model providers in user-facing text.
+- Treat `openapi/store-v1.json` as the source of truth for request and response fields. Refresh it from the upstream project with `pnpm openapi:sync`. Keep the schema copy and generated types in sync.
+
+## Public SDK contract
 
 ```ts
-import { CrossSell, CrossSellError } from 'crossandsell';
-import type { Store, Product, ProductInput, SelectionInput, Selection, Offer, OrderInput } from 'crossandsell';
+import { CrossSell, CrossSellError } from '@crossandsell/sdk';
+import type { Store, Product, ProductInput, SelectionInput, Selection, Offer, OrderInput } from '@crossandsell/sdk';
 
-const cs = new CrossSell({
-  apiKey: process.env.CROSSANDSELL_API_KEY!, // zorunlu; cs_store_ ile başlamalı
-  baseUrl?: string,        // varsayılan https://api.crossandsell.com/v1
-  fetch?: typeof fetch,    // test için
-  timeoutMs?: number,      // varsayılan 15000
-  maxRetries?: number,     // varsayılan 2 (429 → Retry-After, 5xx/ağ hatası → üstel bekleme)
-});
-
-cs.store.get(): Promise<Store>                                 // GET /store
-cs.products.upsert(products: ProductInput[]): Promise<...>     // PUT /products (yanıt tipi OpenAPI'den)
-cs.products.list(params?): Promise<...>                        // GET /products
-cs.products.delete(id: string): Promise<...>                   // DELETE /products/{id}
-cs.selection.set(input: SelectionInput): Promise<Selection>    // PUT /products/selection
-cs.offers.list(params: { product_id: string; visitor: string; placement?: 'product_page' | 'cart_drawer' | 'cart_page' | 'checkout' | 'thank_you'; demo?: boolean }): Promise<...> // GET /offers
-cs.orders.create(input: OrderInput): Promise<...>              // POST /orders
-cs.orders.refund(id: string, input?): Promise<...>             // POST /orders/{id}/refund
-cs.events.impression(params): Promise<...>                     // GET /events/impression
-cs.domain.verify(): Promise<...>                               // POST /domain/verify
-
-class CrossSellError extends Error { status: number; type: string; code?: string; requestId?: string; retryAfter?: number }
+const cs = new CrossSell({ apiKey: process.env.CROSSANDSELL_API_KEY! });
 ```
-- Tarayıcıda `new CrossSell` hata fırlatır (anahtar sunucu tarafında kalmalı), `dangerouslyAllowBrowser: true` verilmedikçe.
-- Parametre ve yanıt alan adları **OpenAPI'deki gibi**; uydurma alan yok.
 
-## Bitti sayılması (her paket)
-`pnpm --filter <paket> build`, `test`, `typecheck` geçer; README TR + EN; raporda değişen dosyalar ve doğrulanmayanlar.
+The key is required and starts with `cs_store_`. Optional settings are `baseUrl` (defaults to `https://api.crossandsell.com/v1`), `fetch` (inject for tests), `timeoutMs` (15,000 ms per attempt) and `maxRetries` (2). Retries honor `Retry-After` for 429s and use exponential backoff for server and network failures. Order creation retries only on 429. Browser construction throws unless `dangerouslyAllowBrowser: true` is supplied. Store integrations must keep the key on the server.
 
-## Bu SDK'yı bir mağazaya kurarken (entegrasyon kuralları)
-Bir mağazanın kendi kodunda Cross&Sell kuruyorsan (README'deki "Building with a coding agent" brief'i):
-- Anahtar yalnız sunucuda: `CROSSANDSELL_API_KEY` ortam değişkeni. Tarayıcıya gönderilmez, yazdırılmaz.
-- Ürünler `products.upsert` (https, mağazanın alan adında), teklif açma `selection.set`.
-- Teklifler sunucu ucundan: `offers.list({ product_id, visitor })`; `visitor` kalıcı, anonim kimlik; yanıt `no-store`, hata ya da zaman aşımında blok gizlenir.
-- Kart görünür olunca `impression_url` bir kez çağrılır; tıklama `click_url`'e gider.
-- Adresteki `cs_click` 7 günlük birinci taraf çerezine yazılır; ödenen siparişte `orders.create` ile `clickId` olarak gider. Satır fiyatı: indirim sonrası, vergi dahil, kargo hariç. Para birimi TRY ya da TCMB kuru olan bir kod.
-- Tam iade / iptalde `orders.refund`. Siparişte kişisel veri (ad, e-posta, telefon, adres, ödeme) gönderilmez.
-- Bitince `npx crossandsell check`.
+| Client method | Endpoint | Result |
+|---|---|---|
+| `cs.store.get()` | `GET /store` | `Promise<Store>` |
+| `cs.products.upsert(products: ProductInput[])` | `PUT /products` | `Promise<UpsertProductsResult>` |
+| `cs.products.list(params?: ListProductsParams)` | `GET /products` | `Promise<ProductList>` |
+| `cs.products.delete(id: string)` | `DELETE /products/{id}` | `Promise<DeleteProductResult>` |
+| `cs.selection.set(input: SelectionInput)` | `PUT /products/selection` | `Promise<Selection>` |
+| `cs.offers.list(params: ListOffersParams)` | `GET /offers` | `Promise<OfferList>` |
+| `cs.orders.create(input: OrderInput)` | `POST /orders` | `Promise<CreateOrderResult>` |
+| `cs.orders.refund(id: string, input?: RefundInput)` | `POST /orders/{id}/refund` | `Promise<RefundOrderResult>` |
+| `cs.events.impression(params: ImpressionParams)` | `GET /events/impression` | `Promise<void>` |
+| `cs.domain.verify()` | `POST /domain/verify` | `Promise<VerifyDomainResult>` |
+
+`ListOffersParams` requires `product_id` and `visitor` strings and accepts an optional boolean `demo` and an optional `placement` of `product_page`, `cart_drawer`, `cart_page`, `checkout` or `thank_you`.
+
+`CrossSellError` extends `Error` and exposes `status: number`, `type: string`, `code?: string`, `requestId?: string` and `retryAfter?: number`.
+
+## Store integration
+
+Follow the [integration brief](README.md#building-with-a-coding-agent) when setting up Cross&Sell in a store.
+
+- Read `CROSSANDSELL_API_KEY` on the server. Keep it out of browser responses and logs.
+- Sync products with `products.upsert` using HTTPS URLs on the store domain. Enable offers with `selection.set`.
+- Call `offers.list({ product_id, visitor })` on the server with a stable anonymous visitor ID. Respond with `Cache-Control: no-store` and hide the block on errors or timeouts.
+- Call `impression_url` once when a card becomes visible and link the card to `click_url`.
+- Store the landing URL’s `cs_click` in a seven-day first-party cookie. Pass it as `clickId` to `orders.create` once the order is paid. Use discounted, tax-inclusive unit prices excluding shipping. Use TRY or a currency with a Central Bank of Türkiye rate.
+- Call `orders.refund` for full refunds and cancellations. Keep names, emails, phone numbers, addresses and payment details out of order requests.
+- Finish by running `npx @crossandsell/sdk check`.
+
+Maintainers: internal workflow notes live in `docs/internal/` (not published).

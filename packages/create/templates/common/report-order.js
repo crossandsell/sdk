@@ -31,7 +31,7 @@ export function clickIdFromCookie(cookieHeader) {
  * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
-  /** @type {import('crossandsell').OrderInput} */
+  /** @type {import('@crossandsell/sdk').OrderInput} */
   const input = {
     id: String(order.id),
     number: order.number ?? null,

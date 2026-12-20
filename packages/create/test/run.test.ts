@@ -83,9 +83,9 @@ describe('--yes yolu', () => {
     expect(files['.gitignore']).toContain('.env.local');
     expect(files['public/.well-known/crossandsell-verification.txt']).toBe('cs-verify-abc123');
     expect(files['crossandsell/sync-products.ts']).toContain("const SITE_URL = 'https://ornek.com';");
-    expect(exec).toHaveBeenCalledWith('pnpm', ['add', 'crossandsell'], cwd);
+    expect(exec).toHaveBeenCalledWith('pnpm', ['add', '@crossandsell/sdk'], cwd);
     expect(prompter.output.join('\n')).toContain('Bağlandı: Örnek Mağaza (Test modu)');
-    expect(prompter.output.join('\n')).toContain('npx crossandsell check');
+    expect(prompter.output.join('\n')).toContain('npx @crossandsell/sdk check');
   });
 
   it('Express JS: .env, .mjs dosyaları, npm kurulumu, Express notları', async () => {
@@ -105,7 +105,7 @@ describe('--yes yolu', () => {
     ]);
     expect(files['.env']).toBe(`CROSSANDSELL_API_KEY=${KEY}\n`);
     expect(files['public/.well-known/crossandsell-verification.txt']).toBeUndefined();
-    expect(exec).toHaveBeenCalledWith('npm', ['install', 'crossandsell'], cwd);
+    expect(exec).toHaveBeenCalledWith('npm', ['install', '@crossandsell/sdk'], cwd);
     const out = prompter.output.join('\n');
     expect(out).toContain('app.use(crossSellRouter)');
     expect(out).toContain('--env-file=.env');
@@ -121,8 +121,8 @@ describe('--yes yolu', () => {
     expect(exec).not.toHaveBeenCalled();
   });
 
-  it('crossandsell zaten bağımlılıksa kurmaz', async () => {
-    const cwd = project({ 'package.json': { dependencies: { crossandsell: '^0.1.0' } } });
+  it('@crossandsell/sdk zaten bağımlılıksa kurmaz', async () => {
+    const cwd = project({ 'package.json': { dependencies: { '@crossandsell/sdk': '^0.1.0' } } });
     const exec = okExec();
     await run(YES, { cwd, env: { ...EN, CROSSANDSELL_API_KEY: KEY }, prompter: fakePrompter(), createClient: fakeClient().createClient, exec });
     expect(exec).not.toHaveBeenCalled();
@@ -205,7 +205,7 @@ describe('--dry-run', () => {
     const out = prompter.output.join('\n');
     expect(out).toContain('hiçbir şey yazılmadı');
     expect(out).toContain('components/CrossSellOffers.tsx  (oluşturulacak)');
-    expect(out).toContain('Kurulacak: pnpm add crossandsell');
+    expect(out).toContain('Kurulacak: pnpm add @crossandsell/sdk');
   });
 
   it('etkileşimli kipte de üstüne yazma sorusu sormaz', async () => {
@@ -251,7 +251,7 @@ describe('etkileşimli yol', () => {
     const cwd = expressJs();
     const prompter = fakePrompter(['express', KEY, true]);
     await run(ASK, { cwd, env: EN, prompter, createClient: fakeClient().createClient, exec: vi.fn<Exec>(async () => false) });
-    expect(prompter.output.join('\n')).toContain('warn: Install failed. Run it yourself: npm install crossandsell');
+    expect(prompter.output.join('\n')).toContain('warn: Install failed. Run it yourself: npm install @crossandsell/sdk');
   });
 });
 

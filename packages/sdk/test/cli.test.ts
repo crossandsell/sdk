@@ -136,12 +136,15 @@ describe('crossandsell check', () => {
     expect(result.stderr).toEqual(['✗ API key — Could not read the .env file.']);
   });
 
-  it('rejects --key without printing its argument or sending a request', async () => {
-    const result = await check({ args: ['check', '--key', key] });
+  it.each([
+    ['en_US.UTF-8', 'Usage: npx @crossandsell/sdk check'],
+    ['tr_TR.UTF-8', 'Kullanım: npx @crossandsell/sdk check'],
+  ])('rejects --key without printing its argument or sending a request (%s)', async (LANG, usage) => {
+    const result = await check({ args: ['check', '--key', key], env: { LANG, CROSSANDSELL_API_KEY: key } });
 
     expect(result.exitCode).toBe(1);
     expect(result.fetch).not.toHaveBeenCalled();
-    expect(result.stderr).toEqual(['Usage: npx crossandsell check']);
+    expect(result.stderr).toEqual([usage]);
   });
 
   it('keeps a rejected key out of the error output', async () => {

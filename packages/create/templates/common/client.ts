@@ -1,6 +1,6 @@
 // Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 let client: CrossSell | undefined;
 

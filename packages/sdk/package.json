@@ -1,12 +1,20 @@
 {
-  "name": "crossandsell",
+  "name": "@crossandsell/sdk",
   "version": "0.1.0",
-  "description": "Cross&Sell Store API client",
+  "description": "TypeScript client for the Cross&Sell Store API with a CLI to check your integration.",
+  "author": "Cross&Sell <info@crossandsell.com>",
   "license": "MIT",
+  "homepage": "https://github.com/crossandsell/sdk/tree/main/packages/sdk#readme",
+  "bugs": "https://github.com/crossandsell/sdk/issues",
   "repository": {
     "type": "git",
-    "url": "github:bugraceeylan/sellcross-sdk",
+    "url": "git+https://github.com/crossandsell/sdk.git",
     "directory": "packages/sdk"
+  },
+  "keywords": ["crossandsell", "cross-sell", "ecommerce", "partner-offers", "store-api", "sdk"],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "type": "module",
   "engines": {
@@ -28,7 +36,7 @@
     }
   },
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md"],
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --target node18 --clean && tsup src/cli.ts --format esm --target node18",
     "test": "vitest run",

@@ -1,5 +1,5 @@
 /**
- * `crossandsell` paketinin sihirbazın kullandığı küçük yüzü (AGENTS.md sözleşmesi: `new CrossSell({ apiKey }).store.get()`).
+ * `@crossandsell/sdk` paketinin sihirbazın kullandığı küçük yüzü (AGENTS.md sözleşmesi: `new CrossSell({ apiKey }).store.get()`).
  * Paket çalışma anında yüklenir; testler sahte bir `createClient` verir.
  */
 export interface StoreSummary {
@@ -17,7 +17,7 @@ export interface WizardClient {
 export type CreateClient = (apiKey: string) => WizardClient | Promise<WizardClient>;
 
 export const loadClient: CreateClient = async (apiKey) => {
-  const name = 'crossandsell';
+  const name = '@crossandsell/sdk';
   const sdk = (await import(name)) as { CrossSell: new (options: { apiKey: string }) => WizardClient };
   return new sdk.CrossSell({ apiKey });
 };

@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 — Unreleased
+
+- Setup wizard for existing Node.js projects: `npm create @crossandsell/app@latest`.
+- Detects Next.js (App Router), Express or plain Node, the package manager, TypeScript and a `src/` layout.
+- Checks the API key, writes it to the env file and keeps that file in `.gitignore`.
+- Creates the client, product sync, order report and offer display files without overwriting existing ones unasked.
+- Installs `@crossandsell/sdk`.
+- `--yes`, `--framework`, `--no-install` and `--dry-run` options; Turkish and English output.

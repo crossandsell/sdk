@@ -3,7 +3,7 @@
 exports[`oluşan dosyalar (anlık görüntü) > express-js > crossandsell/client.mjs 1`] = `
 "// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 /** @type {CrossSell | undefined} */
 let client;
@@ -153,7 +153,7 @@ export function clickIdFromCookie(cookieHeader) {
  * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
-  /** @type {import('crossandsell').OrderInput} */
+  /** @type {import('@crossandsell/sdk').OrderInput} */
   const input = {
     id: String(order.id),
     number: order.number ?? null,
@@ -212,7 +212,7 @@ const STORE_CURRENCY = 'TRY';
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
  * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
- * @returns {import('crossandsell').ProductInput}
+ * @returns {import('@crossandsell/sdk').ProductInput}
  */
 export function toProductInput(product) {
   return {
@@ -254,7 +254,7 @@ exports[`oluşan dosyalar (anlık görüntü) > express-js 1`] = `
 exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/client.ts 1`] = `
 "// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 let client: CrossSell | undefined;
 
@@ -384,7 +384,7 @@ exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/report
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
 // Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
-import type { OrderInput } from 'crossandsell';
+import type { OrderInput } from '@crossandsell/sdk';
 import { crossSell } from './client.js';
 
 // TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.
@@ -462,7 +462,7 @@ crossSellRouter.get('/crossandsell/offers', async (req: Request, res: Response) 
 exports[`oluşan dosyalar (anlık görüntü) > express-ts > crossandsell/sync-products.ts 1`] = `
 "// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
 // Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
-import type { ProductInput } from 'crossandsell';
+import type { ProductInput } from '@crossandsell/sdk';
 import { crossSell } from './client.js';
 
 // TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
@@ -604,7 +604,7 @@ function formatPrice(price, currency) {
 
 /** @param {{ productId: string | number, placement?: 'product_page' | 'cart_drawer' | 'cart_page' | 'checkout' | 'thank_you', title?: string }} props */
 export default function CrossSellOffers({ productId, placement = 'product_page', title = 'Bunlar da ilginizi çekebilir' }) {
-  const [offers, setOffers] = useState(/** @type {import('crossandsell').Offer[]} */ ([]));
+  const [offers, setOffers] = useState(/** @type {import('@crossandsell/sdk').Offer[]} */ ([]));
 
   useEffect(() => {
     keepClickId();
@@ -633,7 +633,7 @@ export default function CrossSellOffers({ productId, placement = 'product_page',
   );
 }
 
-/** @param {{ offer: import('crossandsell').Offer }} props */
+/** @param {{ offer: import('@crossandsell/sdk').Offer }} props */
 function OfferCard({ offer }) {
   const ref = /** @type {{ current: HTMLAnchorElement | null }} */ (useRef(null));
 
@@ -685,7 +685,7 @@ function OfferCard({ offer }) {
 exports[`oluşan dosyalar (anlık görüntü) > next-js > crossandsell/client.js 1`] = `
 "// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 /** @type {CrossSell | undefined} */
 let client;
@@ -736,7 +736,7 @@ export function clickIdFromCookie(cookieHeader) {
  * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
-  /** @type {import('crossandsell').OrderInput} */
+  /** @type {import('@crossandsell/sdk').OrderInput} */
   const input = {
     id: String(order.id),
     number: order.number ?? null,
@@ -763,7 +763,7 @@ const STORE_CURRENCY = 'TRY';
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
  * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
- * @returns {import('crossandsell').ProductInput}
+ * @returns {import('@crossandsell/sdk').ProductInput}
  */
 export function toProductInput(product) {
   return {
@@ -845,7 +845,7 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts > components/CrossSellOf
 // - Adreste \`cs_click\` varsa 7 günlük \`cs_click\` çerezine yazılır; siparişte reportOrder'a \`clickId\` olarak verin.
 // Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
 import { useEffect, useRef, useState } from 'react';
-import type { Offer } from 'crossandsell';
+import type { Offer } from '@crossandsell/sdk';
 
 const VISITOR_KEY = 'cs_visitor';
 const seen = new Set<string>();
@@ -970,7 +970,7 @@ function OfferCard({ offer }: { offer: Offer }) {
 exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/client.ts 1`] = `
 "// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 let client: CrossSell | undefined;
 
@@ -1001,7 +1001,7 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/report-or
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
 // Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
-import type { OrderInput } from 'crossandsell';
+import type { OrderInput } from '@crossandsell/sdk';
 import { crossSell } from './client';
 
 // TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.
@@ -1046,7 +1046,7 @@ export async function reportOrder(order: PaidOrder) {
 exports[`oluşan dosyalar (anlık görüntü) > next-ts > crossandsell/sync-products.ts 1`] = `
 "// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
 // Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
-import type { ProductInput } from 'crossandsell';
+import type { ProductInput } from '@crossandsell/sdk';
 import { crossSell } from './client';
 
 // TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
@@ -1147,7 +1147,7 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/components/Cro
 // - Adreste \`cs_click\` varsa 7 günlük \`cs_click\` çerezine yazılır; siparişte reportOrder'a \`clickId\` olarak verin.
 // Görünümü kendi tasarımınıza göre değiştirin. / Restyle it to match your design.
 import { useEffect, useRef, useState } from 'react';
-import type { Offer } from 'crossandsell';
+import type { Offer } from '@crossandsell/sdk';
 
 const VISITOR_KEY = 'cs_visitor';
 const seen = new Set<string>();
@@ -1272,7 +1272,7 @@ function OfferCard({ offer }: { offer: Offer }) {
 exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/client.ts 1`] = `
 "// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 let client: CrossSell | undefined;
 
@@ -1303,7 +1303,7 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/r
 // and send it as \`clickId\` with the paid order. To read it from the cookie on the server: \`clickIdFromCookie(cookieHeader)\`.
 // An order without \`clickId\` is accepted but not credited; the response \`reason\` says why.
 // Sending the same order again creates nothing new. Currency is TRY or any code with a TCMB daily rate (EUR, USD…); commission is converted to TRY at the order date's rate.
-import type { OrderInput } from 'crossandsell';
+import type { OrderInput } from '@crossandsell/sdk';
 import { crossSell } from './client';
 
 // TODO: Kendi sipariş modelinize göre değiştirin. / Replace with your own order model.
@@ -1348,7 +1348,7 @@ export async function reportOrder(order: PaidOrder) {
 exports[`oluşan dosyalar (anlık görüntü) > next-ts-src > src/crossandsell/sync-products.ts 1`] = `
 "// Ürünlerinizi Cross&Sell'e gönderir. Aynı \`id\` gelirse ürün güncellenir; istek başına en fazla 500 ürün.
 // Sends your products to Cross&Sell. The same \`id\` updates the product; at most 500 products per request.
-import type { ProductInput } from 'crossandsell';
+import type { ProductInput } from '@crossandsell/sdk';
 import { crossSell } from './client';
 
 // TODO: Kendi ürün modelinize göre değiştirin. / Replace with your own product model.
@@ -1409,7 +1409,7 @@ exports[`oluşan dosyalar (anlık görüntü) > next-ts-src 1`] = `
 exports[`oluşan dosyalar (anlık görüntü) > node-js > crossandsell/client.mjs 1`] = `
 "// Cross&Sell istemcisi: uygulama boyunca tek örnek. Anahtar yalnız sunucuda kalır, tarayıcıya gönderilmez.
 // Cross&Sell client: one instance for the whole app. The key stays on the server, never in the browser.
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 /** @type {CrossSell | undefined} */
 let client;
@@ -1460,7 +1460,7 @@ export function clickIdFromCookie(cookieHeader) {
  * @param {{ id: string | number, number?: string | null, createdAt: Date, currency?: string | null, clickId?: string | null, lines: { productId: string | number, quantity: number, unitPrice: number }[] }} order
  */
 export async function reportOrder(order) {
-  /** @type {import('crossandsell').OrderInput} */
+  /** @type {import('@crossandsell/sdk').OrderInput} */
   const input = {
     id: String(order.id),
     number: order.number ?? null,
@@ -1487,7 +1487,7 @@ const STORE_CURRENCY = 'TRY';
 /**
  * TODO: Alanları kendi ürün modelinize göre eşleyin. / Map the fields from your own product model.
  * @param {{ id: string | number, name: string, slug: string, image?: string | null, price?: number | null, discountedPrice?: number | null, stock?: number | null, categories?: string[], brand?: string | null, isActive?: boolean }} product
- * @returns {import('crossandsell').ProductInput}
+ * @returns {import('@crossandsell/sdk').ProductInput}
  */
 export function toProductInput(product) {
   return {

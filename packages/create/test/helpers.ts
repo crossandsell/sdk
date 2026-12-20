@@ -15,7 +15,7 @@ afterEach(() => {
 
 /** Geçici proje klasörü: `{ 'package.json': {...}, 'tsconfig.json': '{}' }`. */
 export function project(files: Record<string, string | object>): string {
-  const dir = mkdtempSync(join(tmpdir(), 'create-crossandsell-'));
+  const dir = mkdtempSync(join(tmpdir(), 'crossandsell-create-app-'));
   dirs.push(dir);
   for (const [path, content] of Object.entries(files)) {
     const target = join(dir, path);

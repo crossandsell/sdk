@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a problem with the SDK, setup wizard, or CS-Cart add-on.
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - '@crossandsell/sdk'
+        - '@crossandsell/create-app'
+        - CS-Cart add-on
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the package or add-on version and your Node.js or CS-Cart and PHP versions.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Steps, expected behavior and actual behavior
+      description: Include relevant error messages with keys and customer data removed. Use the security policy for vulnerabilities.
+    validations:
+      required: true

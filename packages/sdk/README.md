@@ -7,13 +7,13 @@
 Cross&Sell Mağaza API’si için TypeScript istemcisi. Node.js 18.18 ve üzerini destekler. API anahtarını sunucuda `CROSSANDSELL_API_KEY` ortam değişkeninde saklayın.
 
 ```sh
-npm install crossandsell
+npm install @crossandsell/sdk
 ```
 
 ### Dört adımda başla
 
 ```ts
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 const cs = new CrossSell({ apiKey: process.env.CROSSANDSELL_API_KEY! });
 
@@ -46,7 +46,7 @@ Açılış adresinde `cs_click` varsa siparişle ilişkilendirin ve `orders.crea
 ### Hata yakalama
 
 ```ts
-import { CrossSellError } from 'crossandsell';
+import { CrossSellError } from '@crossandsell/sdk';
 
 try {
   await cs.store.get();
@@ -61,25 +61,25 @@ try {
 ### Kurulumu kontrol et
 
 ```sh
-npx crossandsell check
+npx @crossandsell/sdk check
 ```
 
 Komut anahtarı `CROSSANDSELL_API_KEY` ortam değişkeninden veya çalışma klasöründeki `.env` dosyasından okur. Çıktı `LANG` değerine göre Türkçe veya İngilizcedir. Sipariş adımını panelden kontrol edin. Komut, API üzerinden kontrol edilen adımların tamamı geçtiğinde `0`, aksi durumda `1` döndürür.
 
-[Geliştirici belgeleri](https://crossandsell.com/developer-docs)
+[Geliştirici belgeleri](https://app.crossandsell.com/developer-docs)
 
 ## English
 
 TypeScript client for the Cross&Sell Store API. Supports Node.js 18.18 and later. Store your API key in the server-side `CROSSANDSELL_API_KEY` environment variable.
 
 ```sh
-npm install crossandsell
+npm install @crossandsell/sdk
 ```
 
 ### Quick start in four steps
 
 ```ts
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 const cs = new CrossSell({ apiKey: process.env.CROSSANDSELL_API_KEY! });
 
@@ -112,7 +112,7 @@ If the landing URL contains `cs_click`, associate it with the order and pass it 
 ### Handle errors
 
 ```ts
-import { CrossSellError } from 'crossandsell';
+import { CrossSellError } from '@crossandsell/sdk';
 
 try {
   await cs.store.get();
@@ -127,9 +127,9 @@ By default, the client retries transient failures up to twice. Order creation re
 ### Check your setup
 
 ```sh
-npx crossandsell check
+npx @crossandsell/sdk check
 ```
 
 The command reads your key from the `CROSSANDSELL_API_KEY` environment variable or the `.env` file in the current directory. Output is Turkish or English according to `LANG`. Verify the order step in the dashboard. The command exits with `0` when all API checks pass and `1` otherwise.
 
-[Developer documentation](https://crossandsell.com/developer-docs)
+[Developer documentation](https://app.crossandsell.com/developer-docs)

@@ -3,7 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bugraceeylan/sellcross-sdk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/bugraceeylan/sellcross-sdk/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/crossandsell/sdk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/crossandsell/sdk/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.npmjs.com/package/@crossandsell/sdk"><img alt="@crossandsell/sdk on npm" src="https://img.shields.io/npm/v/@crossandsell/sdk"></a>
+  <a href="https://www.npmjs.com/package/@crossandsell/create-app"><img alt="@crossandsell/create-app on npm" src="https://img.shields.io/npm/v/@crossandsell/create-app"></a>
   <img alt="Node.js 18.18+" src="https://img.shields.io/badge/node-%E2%89%A518.18-22B58C">
   <img alt="TypeScript types included" src="https://img.shields.io/badge/types-included-4C9BFF">
   <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-9B7BFF">
@@ -25,8 +27,8 @@ This repository has everything you need to plug a **custom-built store** into th
 
 | | Package | What you get |
 |---|---|---|
-| 📦 | [`crossandsell`](packages/sdk) | Typed client for every Store API endpoint. Zero runtime dependencies, ESM + CJS, retries and timeouts built in, `npx crossandsell check` |
-| ✨ | [`create-crossandsell`](packages/create) | `npm create crossandsell` wizard: detects Next.js / Express / Node, checks your key, writes ready-to-edit files |
+| 📦 | [`@crossandsell/sdk`](packages/sdk) | Typed client for every Store API endpoint. Zero runtime dependencies, ESM + CJS, retries and timeouts built in, `npx @crossandsell/sdk check` |
+| ✨ | [`@crossandsell/create-app`](packages/create) | `npm create @crossandsell/app@latest` wizard: detects Next.js / Express / Node, checks your key, writes ready-to-edit files |
 | 🛒 | [`cs-cart/`](cs-cart) | Free add-on for **CS-Cart** and **Multi-Vendor** 4.18.1+: product sync, offer block, order and refund reporting |
 
 ## How it works
@@ -52,8 +54,8 @@ flowchart LR
 Run it in the root of an existing project (where `package.json` lives):
 
 ```bash
-npm create crossandsell@latest
-# pnpm create crossandsell · yarn create crossandsell · bun create crossandsell
+npm create @crossandsell/app@latest
+# pnpm create @crossandsell/app · yarn create @crossandsell/app · bun create @crossandsell/app
 ```
 
 <p align="center">
@@ -65,11 +67,11 @@ It never prints your key, never overwrites a file without asking, and supports `
 ### Option B · Use the client directly
 
 ```bash
-npm install crossandsell
+npm install @crossandsell/sdk
 ```
 
 ```ts
-import { CrossSell } from 'crossandsell';
+import { CrossSell } from '@crossandsell/sdk';
 
 const cs = new CrossSell({ apiKey: process.env.CROSSANDSELL_API_KEY! }); // server-side only
 
@@ -97,7 +99,7 @@ await cs.orders.create({
 Then check everything end to end:
 
 ```bash
-npx crossandsell check
+npx @crossandsell/sdk check
 ```
 
 [Client reference, error handling and retries →](packages/sdk)
@@ -119,19 +121,19 @@ Upload `crossandsell.tgz` under **Add-ons → Manage add-ons**, paste your store
 
 ## Building with a coding agent
 
-This repo ships an [`AGENTS.md`](AGENTS.md) (the same text as [`CLAUDE.md`](CLAUDE.md)), so coding agents that open the repository pick up its rules automatically: the public client contract, no secrets in code or logs, zero runtime dependencies, tests with a fake `fetch`, bilingual docs.
+This repo ships an [`AGENTS.md`](AGENTS.md) (imported by [`CLAUDE.md`](CLAUDE.md)), so coding agents that open the repository pick up its rules automatically: the public client contract, no secrets in code or logs, zero runtime dependencies, tests with a fake `fetch`, bilingual docs.
 
 Integrating Cross&Sell into **your own** store with an agent? Give it this brief:
 
 ```text
-Add Cross&Sell to this project with the `crossandsell` npm package (docs: https://app.crossandsell.com/developer-docs).
+Add Cross&Sell to this project with the `@crossandsell/sdk` npm package (docs: https://app.crossandsell.com/developer-docs).
 - Read the key from the CROSSANDSELL_API_KEY environment variable; never send it to the browser or print it.
 - Sync products with products.upsert (https URLs on our domain) and enable offers with selection.set.
 - Add a server route that calls offers.list({ product_id, visitor }) with a stable anonymous visitor id; respond no-store.
 - On the product page, render the offers, call impression_url once when a card becomes visible, link each card to click_url.
 - Store the cs_click query value in a 7-day first-party cookie; on paid orders call orders.create with it as clickId,
   our order id, createdAt, currency and lines (unit price after discount, tax included, shipping excluded).
-- On full refunds or cancellations call orders.refund. Finish by running `npx crossandsell check`.
+- On full refunds or cancellations call orders.refund. Finish by running `npx @crossandsell/sdk check`.
 ```
 
 ## Repository layout
@@ -139,11 +141,11 @@ Add Cross&Sell to this project with the `crossandsell` npm package (docs: https:
 ```text
 .
 ├── packages/
-│   ├── sdk/          crossandsell · client + check CLI
-│   └── create/       create-crossandsell · setup wizard + templates
+│   ├── sdk/          @crossandsell/sdk · client + check CLI
+│   └── create/       @crossandsell/create-app · setup wizard + templates
 ├── cs-cart/          CS-Cart / Multi-Vendor add-on (PHP)
 ├── openapi/          store-v1.json · single source for types (pnpm openapi:sync)
-├── docs/             plans and assets
+├── docs/assets/      README graphics
 └── AGENTS.md         rules for contributors and coding agents
 ```
 
@@ -168,8 +170,8 @@ Bu repo, **kendi altyapısıyla** çalışan mağazayı [Mağaza API'si](https:/
 
 | | Paket | Ne işe yarar |
 |---|---|---|
-| 📦 | [`crossandsell`](packages/sdk) | Bütün API uçları için tipli istemci. Çalışırken sıfır bağımlılık, yeniden deneme ve zaman aşımı hazır, `npx crossandsell check` |
-| ✨ | [`create-crossandsell`](packages/create) | `npm create crossandsell` sihirbazı: Next.js / Express / Node'u algılar, anahtarı denetler, düzenlenmeye hazır dosyaları yazar |
+| 📦 | [`@crossandsell/sdk`](packages/sdk) | Bütün API uçları için tipli istemci. Çalışırken sıfır bağımlılık, yeniden deneme ve zaman aşımı hazır, `npx @crossandsell/sdk check` |
+| ✨ | [`@crossandsell/create-app`](packages/create) | `npm create @crossandsell/app@latest` sihirbazı: Next.js / Express / Node'u algılar, anahtarı denetler, düzenlenmeye hazır dosyaları yazar |
 | 🛒 | [`cs-cart/`](cs-cart) | **CS-Cart** ve **Multi-Vendor** 4.18.1+ için ücretsiz eklenti: ürün eşitleme, teklif bloğu, sipariş ve iade bildirimi |
 
 ### Dört adımda
@@ -182,9 +184,9 @@ Bu repo, **kendi altyapısıyla** çalışan mağazayı [Mağaza API'si](https:/
 ### Başlangıç
 
 ```bash
-npm create crossandsell@latest   # sihirbaz
-npm install crossandsell         # ya da yalnız istemci
-npx crossandsell check           # kurulumu denetle
+npm create @crossandsell/app@latest   # sihirbaz
+npm install @crossandsell/sdk        # ya da yalnız istemci
+npx @crossandsell/sdk check          # kurulumu denetle
 ```
 
 ### Bilmeniz gerekenler
@@ -197,7 +199,7 @@ npx crossandsell check           # kurulumu denetle
 
 ### Kodlama ajanıyla çalışıyorsanız
 
-Repodaki [`AGENTS.md`](AGENTS.md) (aynı metin [`CLAUDE.md`](CLAUDE.md)) kodlama ajanlarına bu reponun kurallarını verir: herkese açık istemci sözleşmesi, kodda ve logda sır yok, çalışırken sıfır bağımlılık, sahte `fetch` ile test, iki dilli belge. Kendi mağazanıza Cross&Sell kurduracaksanız yukarıdaki İngilizce brief'i ajana verebilirsiniz.
+Repodaki [`AGENTS.md`](AGENTS.md) ([`CLAUDE.md`](CLAUDE.md) de bu dosyayı içe aktarır) kodlama ajanlarına bu reponun kurallarını verir: herkese açık istemci sözleşmesi, kodda ve logda sır yok, çalışırken sıfır bağımlılık, sahte `fetch` ile test, iki dilli belge. Kendi mağazanıza Cross&Sell kurduracaksanız yukarıdaki İngilizce brief'i ajana verebilirsiniz.
 
 ### Katkı
 
@@ -205,4 +207,6 @@ Repodaki [`AGENTS.md`](AGENTS.md) (aynı metin [`CLAUDE.md`](CLAUDE.md)) kodlama
 
 ---
 
-<p align="center"><sub>MIT © 2026 Buğra Ceylan · <a href="https://crossandsell.com">crossandsell.com</a></sub></p>
+<p align="center"><a href="SECURITY.md">Security</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="CODE_OF_CONDUCT.md">Code of Conduct</a></p>
+
+<p align="center"><sub>MIT © 2026 KLC Yazılım (Cross&Sell) · <a href="https://crossandsell.com">crossandsell.com</a></sub></p>

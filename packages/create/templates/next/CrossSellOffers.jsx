@@ -49,7 +49,7 @@ function formatPrice(price, currency) {
 
 /** @param {{ productId: string | number, placement?: 'product_page' | 'cart_drawer' | 'cart_page' | 'checkout' | 'thank_you', title?: string }} props */
 export default function CrossSellOffers({ productId, placement = 'product_page', title = '{{OFFERS_TITLE}}' }) {
-  const [offers, setOffers] = useState(/** @type {import('crossandsell').Offer[]} */ ([]));
+  const [offers, setOffers] = useState(/** @type {import('@crossandsell/sdk').Offer[]} */ ([]));
 
   useEffect(() => {
     keepClickId();
@@ -78,7 +78,7 @@ export default function CrossSellOffers({ productId, placement = 'product_page',
   );
 }
 
-/** @param {{ offer: import('crossandsell').Offer }} props */
+/** @param {{ offer: import('@crossandsell/sdk').Offer }} props */
 function OfferCard({ offer }) {
   const ref = /** @type {{ current: HTMLAnchorElement | null }} */ (useRef(null));
 
