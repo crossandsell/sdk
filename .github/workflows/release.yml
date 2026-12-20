@@ -1,5 +1,9 @@
 name: Release
 
+# npm Trusted Publishing (OIDC): no NPM_TOKEN secret. Each package on npmjs.com
+# trusts this repository and this workflow file (crossandsell/sdk, release.yml).
+# Provenance is attached automatically because the repository is public.
+
 on:
   push:
     tags: ['v*']
@@ -18,13 +22,24 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
+      # Trusted Publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1 && npm --version
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm -r publish --access public --provenance --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # pnpm pack turns workspace:^ into real versions; npm publish does the OIDC upload.
+      # The SDK goes first because the create wizard depends on it.
+      - name: Pack
+        run: |
+          mkdir -p dist-npm
+          pnpm -C packages/sdk pack --pack-destination "$PWD/dist-npm"
+          pnpm -C packages/create pack --pack-destination "$PWD/dist-npm"
+          ls -l dist-npm
+      - name: Publish
+        run: |
+          npm publish dist-npm/crossandsell-sdk-*.tgz --access public
+          npm publish dist-npm/crossandsell-create-app-*.tgz --access public

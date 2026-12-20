@@ -17,4 +17,4 @@ Use fake `fetch` in npm package tests and keep all tests offline from the Store 
 
 ## Releases
 
-Maintainers update each affected `CHANGELOG.md` and the npm package versions before tagging a release. Use a `v`-prefixed semantic version tag, such as `v0.1.0`. The [release workflow](.github/workflows/release.yml) runs on pushed `v*` tags and publishes the npm packages publicly with provenance using the repository’s `NPM_TOKEN` secret.
+Maintainers update each affected `CHANGELOG.md` and the npm package versions before tagging a release. Use a `v`-prefixed semantic version tag, such as `v0.1.0`. The [release workflow](.github/workflows/release.yml) runs on pushed `v*` tags and publishes the npm packages publicly through npm Trusted Publishing (OIDC). No npm token is stored in the repository; provenance is attached automatically.

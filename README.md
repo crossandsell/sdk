@@ -158,7 +158,7 @@ pnpm test        # vitest, fake fetch only, never the real API
 pnpm typecheck
 ```
 
-Releases are tag-driven: pushing a `v*` tag runs [`release.yml`](.github/workflows/release.yml), which publishes both npm packages with provenance (needs the `NPM_TOKEN` secret). Please read [`AGENTS.md`](AGENTS.md) before opening a pull request.
+Releases are tag-driven: pushing a `v*` tag runs [`release.yml`](.github/workflows/release.yml), which publishes both npm packages through npm Trusted Publishing, with provenance and no stored token. Please read [`AGENTS.md`](AGENTS.md) before opening a pull request.
 
 ---
 
@@ -203,7 +203,7 @@ Repodaki [`AGENTS.md`](AGENTS.md) ([`CLAUDE.md`](CLAUDE.md) de bu dosyayı içe 
 
 ### Katkı
 
-`pnpm install`, `pnpm build`, `pnpm test`, `pnpm typecheck`. Yayın `v*` etiketiyle otomatik yapılır (`NPM_TOKEN` gerekir).
+`pnpm install`, `pnpm build`, `pnpm test`, `pnpm typecheck`. Yayın `v*` etiketiyle otomatik yapılır (npm Trusted Publishing, jeton saklanmaz).
 
 ---
 
