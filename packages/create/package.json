@@ -1,6 +1,6 @@
 {
   "name": "@crossandsell/create-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Setup wizard for integrating the Cross&Sell Store API into existing Node.js projects.",
   "author": "Cross&Sell <info@crossandsell.com>",
   "license": "MIT",

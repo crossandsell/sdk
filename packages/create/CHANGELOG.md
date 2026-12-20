@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.1 — 2026-12-20
+
+- Publish from GitHub Actions with npm Trusted Publishing; provenance is attached to the package.
+- Fix the `bin` path so `npm create @crossandsell/app` runs the wizard.
+
+## 0.1.0 — 2026-12-20
 
 - Setup wizard for existing Node.js projects: `npm create @crossandsell/app@latest`.
 - Detects Next.js (App Router), Express or plain Node, the package manager, TypeScript and a `src/` layout.
