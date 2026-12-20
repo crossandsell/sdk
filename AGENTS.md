@@ -13,6 +13,7 @@ API tanımı: `openapi/store-v1.json` (tek kaynak; ana projeden `pnpm openapi:sy
 - Önce `~/.claude/skills/bugra-style/SKILL.md` (Codex: `~/.codex/skills/bugra-style`) oku ve uygula. Kısa, Türkçe rapor; önce sonuç.
 - **Yalnız sana verilen paket klasöründe** çalış. Kök dosyalarına (`package.json`, `pnpm-workspace.yaml`, `.github/`, `AGENTS.md`) ve diğer pakete dokunma; gerekirse raporunda yaz, planlayan (Claude, /beyin-kontrol oturumu) ekler. İstisna: brief'in açıkça verdiği dosyalar.
 - **Commit atma, push yapma, npm'e yayınlama.** Planlayan kontrol edip commit'ler; push ve yayın Buğra'da.
+- **Commit mesajına `Co-Authored-By` satırı eklenmez** (Buğra'nın kararı, yalnız bu repo). Yazar yalnız Buğra görünür.
 - Sır yok: API anahtarı koda, teste, loga, README örneğine gerçek değerle girmez. Örnekte `cs_store_test_xxx`. Anahtar hiçbir çıktıda yazdırılmaz (hata mesajı dahil).
 - Gerçek API'ye istek atan test yok; testler sahte `fetch` ile.
 - Bağımlılık az: `crossandsell` çalışma zamanında **sıfır bağımlılık** (Node 18.18+ yerleşik `fetch`). `create-crossandsell` en fazla `@clack/prompts` ve `picocolors`.
